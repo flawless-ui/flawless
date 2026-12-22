@@ -175,6 +175,7 @@ class _NavItem extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // ignore: non_const_argument_for_const_parameter
                 Icon(IconData(item.iconCodePoint, fontFamily: 'MaterialIcons')),
                 if (isActive) ...[
                   SizedBox(width: gap),
