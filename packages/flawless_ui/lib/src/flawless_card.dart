@@ -1,19 +1,16 @@
-import 'package:flawless_theme/flawless_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:flawless_core/flawless_core.dart';
+import 'package:flutter/widgets.dart';
 
-import 'package:flawless_material3_components/flawless_material3_components.dart';
-import 'package:flawless_material3_theme/flawless_material3_theme.dart';
-
-import 'package:flawless_glass_components/flawless_glass_components.dart';
-import 'package:flawless_glass_theme/flawless_glass_theme.dart';
+import 'registry/component_props.dart';
+import 'registry/renderer_registry.dart';
 
 export 'package:flawless_core/flawless_core.dart'
     show FlawlessCardVariant, FlawlessCardPadding;
 
-/// A design-system aware card.
+/// A design-system-aware card facade.
 ///
-/// This widget selects the active Flawless implementation based on the current
-/// `FlawlessDesignSystem` provided by `flawless_theme`.
+/// Resolves its concrete implementation from [FlawlessRendererRegistry] using
+/// the active `FlawlessDesignSystem` provided by `flawless_theme`.
 class FlawlessCard extends StatelessWidget {
   /// The main content of the card.
   final Widget child;
@@ -39,7 +36,7 @@ class FlawlessCard extends StatelessWidget {
   /// Called when the card is tapped.
   final VoidCallback? onTap;
 
-  /// Creates a Flawless card.
+  /// Creates a design-system-aware Flawless card.
   const FlawlessCard({
     super.key,
     required this.child,
@@ -54,22 +51,10 @@ class FlawlessCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final designSystem = FlawlessTheme.maybeDesignSystemOf(context);
-
-    if (designSystem is GlassDesignSystem) {
-      return FlawlessGlassCard(
-        child: child,
-        header: header,
-        footer: footer,
-        media: media,
-        margin: margin,
-        padding: padding,
-        onTap: onTap,
-      );
-    }
-
-    if (designSystem is Material3DesignSystem) {
-      return FlawlessMaterial3Card(
+    final renderer = FlawlessRendererRegistry.resolveFor(context);
+    return renderer.buildCard(
+      context,
+      FlawlessCardProps(
         child: child,
         header: header,
         footer: footer,
@@ -78,18 +63,7 @@ class FlawlessCard extends StatelessWidget {
         variant: variant,
         padding: padding,
         onTap: onTap,
-      );
-    }
-
-    return FlawlessMaterial3Card(
-      child: child,
-      header: header,
-      footer: footer,
-      media: media,
-      margin: margin,
-      variant: variant,
-      padding: padding,
-      onTap: onTap,
+      ),
     );
   }
 }

@@ -1,19 +1,16 @@
-import 'package:flawless_theme/flawless_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:flawless_core/flawless_core.dart';
+import 'package:flutter/widgets.dart';
 
-import 'package:flawless_material3_components/flawless_material3_components.dart';
-import 'package:flawless_material3_theme/flawless_material3_theme.dart';
-
-import 'package:flawless_glass_components/flawless_glass_components.dart';
-import 'package:flawless_glass_theme/flawless_glass_theme.dart';
+import 'registry/component_props.dart';
+import 'registry/renderer_registry.dart';
 
 export 'package:flawless_core/flawless_core.dart'
     show FlawlessButtonVariant, FlawlessButtonSize, FlawlessButtonRadius;
 
-/// A design-system aware button.
+/// A design-system-aware button facade.
 ///
-/// This widget selects the active Flawless implementation based on the current
-/// `FlawlessDesignSystem` provided by `flawless_theme`.
+/// Resolves its concrete implementation from [FlawlessRendererRegistry] using
+/// the active `FlawlessDesignSystem` provided by `flawless_theme`.
 class FlawlessButton extends StatelessWidget {
   /// The text label displayed inside the button.
   final String label;
@@ -35,13 +32,13 @@ class FlawlessButton extends StatelessWidget {
   /// Whether to show a loading indicator.
   final bool isLoading;
 
-  /// Optional leading icon shown before the label.
+  /// Optional leading icon shown before [label].
   final Widget? leadingIcon;
 
-  /// Optional trailing icon shown after the label.
+  /// Optional trailing icon shown after [label].
   final Widget? trailingIcon;
 
-  /// Creates a Flawless button.
+  /// Creates a design-system-aware Flawless button.
   const FlawlessButton({
     super.key,
     required this.label,
@@ -56,10 +53,10 @@ class FlawlessButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final designSystem = FlawlessTheme.maybeDesignSystemOf(context);
-
-    if (designSystem is GlassDesignSystem) {
-      return FlawlessGlassButton(
+    final renderer = FlawlessRendererRegistry.resolveFor(context);
+    return renderer.buildButton(
+      context,
+      FlawlessButtonProps(
         label: label,
         onPressed: onPressed,
         variant: variant,
@@ -68,31 +65,7 @@ class FlawlessButton extends StatelessWidget {
         isLoading: isLoading,
         leadingIcon: leadingIcon,
         trailingIcon: trailingIcon,
-      );
-    }
-
-    if (designSystem is Material3DesignSystem) {
-      return FlawlessMaterial3Button(
-        label: label,
-        onPressed: onPressed,
-        variant: variant,
-        size: size,
-        radius: radius,
-        isLoading: isLoading,
-        leadingIcon: leadingIcon,
-        trailingIcon: trailingIcon,
-      );
-    }
-
-    return FlawlessMaterial3Button(
-      label: label,
-      onPressed: onPressed,
-      variant: variant,
-      size: size,
-      radius: radius,
-      isLoading: isLoading,
-      leadingIcon: leadingIcon,
-      trailingIcon: trailingIcon,
+      ),
     );
   }
 }
