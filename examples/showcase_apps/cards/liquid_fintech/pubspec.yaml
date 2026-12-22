@@ -44,6 +44,8 @@ dependencies:
     path: ../../../../packages/flawless_theme
   flawless_ui:
     path: ../../../../packages/flawless_ui
+  flawless_motion:
+    path: ../../../../packages/flawless_motion
   flawless_material3_theme:
     path: ../../../../packages/flawless_material3_theme
   flawless_material3_components:
