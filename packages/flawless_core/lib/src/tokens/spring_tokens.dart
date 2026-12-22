@@ -50,11 +50,11 @@ class FlawlessSpringSpec {
     damping: 15.0,
   );
 
-  /// High-stiffness spring for razor-sharp, minimal-overshoot settling (ζ ≈ 0.98, ~140ms settle).
+  /// High-stiffness critically damped spring for instant, zero-overshoot micro-snaps (ζ ≈ 1.00, ~105ms to 90%).
   static const FlawlessSpringSpec stiff = FlawlessSpringSpec(
     mass: 1.0,
-    stiffness: 820.0,
-    damping: 56.0,
+    stiffness: 1400.0,
+    damping: 75.0,
   );
 
   /// Returns a copy with the specified values replaced.

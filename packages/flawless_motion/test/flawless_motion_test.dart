@@ -37,10 +37,11 @@ void main() {
       final bouncySim = const FlawlessSpring(FlawlessSpringSpec.bouncy)
           .createSimulation(start: 0.0, end: 1.0);
 
-      // At t = 120ms, stiff and snappy are far ahead of standard and gentle.
-      expect(stiffSim.x(0.12), greaterThan(standardSim.x(0.12)));
-      expect(snappySim.x(0.12), greaterThan(standardSim.x(0.12)));
-      expect(standardSim.x(0.12), greaterThan(gentleSim.x(0.12)));
+      // At t = 100ms, strict ordering: stiff > snappy > standard > gentle.
+      expect(stiffSim.x(0.10), greaterThan(snappySim.x(0.10)));
+      expect(snappySim.x(0.10), greaterThan(standardSim.x(0.10)));
+      expect(standardSim.x(0.10), greaterThan(gentleSim.x(0.10)));
+      expect(stiffSim.x(0.10) - standardSim.x(0.10), greaterThan(0.35));
 
       // At t = 220ms, standard has clearly pulled ahead of gentle (> 0.20 gap).
       expect(standardSim.x(0.22) - gentleSim.x(0.22), greaterThan(0.20));

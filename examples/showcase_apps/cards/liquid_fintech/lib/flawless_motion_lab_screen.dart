@@ -18,15 +18,16 @@ class FlawlessMotionLabScreen extends StatefulWidget {
 class _FlawlessMotionLabScreenState extends State<FlawlessMotionLabScreen> {
   double _balance = 21530.86;
   bool _expanded = false;
+  bool _compareEnd = false;
   bool _reducedMotion = false;
   String _springName = 'snappy';
 
   static const _springs = <String, FlawlessSpringSpec>{
-    'standard': FlawlessSpringSpec.standard,
-    'snappy': FlawlessSpringSpec.snappy,
-    'gentle': FlawlessSpringSpec.gentle,
-    'bouncy': FlawlessSpringSpec.bouncy,
     'stiff': FlawlessSpringSpec.stiff,
+    'snappy': FlawlessSpringSpec.snappy,
+    'bouncy': FlawlessSpringSpec.bouncy,
+    'standard': FlawlessSpringSpec.standard,
+    'gentle': FlawlessSpringSpec.gentle,
   };
 
   static const _transactions = [
@@ -261,6 +262,8 @@ class _FlawlessMotionLabScreenState extends State<FlawlessMotionLabScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
+                _buildSpringComparisonCard(cs, textTheme),
+                const SizedBox(height: 24),
                 Text(
                   'Recent Activity',
                   style: textTheme.titleSmall?.copyWith(
@@ -331,6 +334,125 @@ class _FlawlessMotionLabScreenState extends State<FlawlessMotionLabScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildSpringComparisonCard(ColorScheme cs, TextTheme textTheme) {
+    const puckWidth = 24.0;
+    const trackHeight = 10.0;
+
+    return FlawlessCard(
+      padding: FlawlessCardPadding.lg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'COMPARE ALL 5 SPRINGS',
+                  style: textTheme.labelMedium?.copyWith(
+                    letterSpacing: 0.4,
+                    color: cs.onSurface.withValues(alpha: 0.55),
+                  ),
+                ),
+              ),
+              FlawlessButton(
+                label: 'Play',
+                variant: FlawlessButtonVariant.surface,
+                radius: FlawlessButtonRadius.pill,
+                onPressed: () => setState(() => _compareEnd = !_compareEnd),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          for (final entry in _springs.entries) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 70,
+                    child: Text(
+                      entry.key,
+                      style: textTheme.labelMedium?.copyWith(
+                        fontWeight: _springName == entry.key
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: _springName == entry.key
+                            ? cs.primary
+                            : cs.onSurface.withValues(alpha: 0.72),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final usable = (constraints.maxWidth - puckWidth).clamp(
+                          0.0,
+                          double.infinity,
+                        );
+                        // Reserve ~22% headroom on the right so bouncy (~1.25x)
+                        // visibly overshoots the marker inside the card bounds.
+                        final travel = usable * 0.78;
+                        final markerX = travel + puckWidth;
+                        return SizedBox(
+                          height: 20,
+                          child: Stack(
+                            alignment: Alignment.centerLeft,
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                height: trackHeight,
+                                decoration: BoxDecoration(
+                                  color: cs.onSurface.withValues(alpha: 0.08),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                              ),
+                              Positioned(
+                                left: markerX - 1,
+                                top: 2,
+                                bottom: 2,
+                                child: Container(
+                                  width: 2,
+                                  decoration: BoxDecoration(
+                                    color: cs.onSurface.withValues(alpha: 0.25),
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                ),
+                              ),
+                              FlawlessSpringBuilder(
+                                target: _compareEnd ? 1.0 : 0.0,
+                                spring: entry.value,
+                                builder: (context, value, child) {
+                                  return Transform.translate(
+                                    offset: Offset(travel * value, 0),
+                                    child: child,
+                                  );
+                                },
+                                child: Container(
+                                  width: puckWidth,
+                                  height: trackHeight,
+                                  decoration: BoxDecoration(
+                                    color: _springName == entry.key
+                                        ? cs.primary
+                                        : cs.onSurface.withValues(alpha: 0.55),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
