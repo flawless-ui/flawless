@@ -17,6 +17,7 @@ class _FlawlessCowScreenState extends State<FlawlessCowScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final canvasBg = Theme.of(context).scaffoldBackgroundColor;
 
     return Scaffold(
       body: DecoratedBox(
@@ -25,9 +26,9 @@ class _FlawlessCowScreenState extends State<FlawlessCowScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              cs.surface.withValues(alpha: 0.72),
-              Theme.of(context).scaffoldBackgroundColor,
-              cs.surface.withValues(alpha: 0.55),
+              canvasBg,
+              Color.lerp(canvasBg, cs.onSurface, 0.025)!,
+              canvasBg,
             ],
           ),
         ),

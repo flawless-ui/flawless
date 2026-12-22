@@ -128,6 +128,7 @@ class _FlawlessGlassButtonState extends State<FlawlessGlassButton> {
       fallback: _hexToColor(colors.onSurface),
     );
     final specularWidth = _optDouble(props, 'specularWidth', 1.1);
+    final outerEdgeOpacity = _optDouble(props, 'outerEdgeOpacity', 0.035);
 
     final ambientShadowColor = _tokenColor(
       props.value('ambientShadowColor'),
@@ -297,6 +298,13 @@ class _FlawlessGlassButtonState extends State<FlawlessGlassButton> {
                 strokeWidth: specularWidth,
                 topColor: rimTopColor,
                 bottomColor: rimBottomColor,
+                outerEdgeColor:
+                    widget.variant == FlawlessButtonVariant.outline ||
+                            widget.variant == FlawlessButtonVariant.primary
+                        ? null
+                        : _hexToColor(colors.onSurface).withValues(
+                            alpha: outerEdgeOpacity.clamp(0.0, 1.0),
+                          ),
               ),
             ),
           ),

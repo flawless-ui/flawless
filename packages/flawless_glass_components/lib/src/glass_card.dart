@@ -132,6 +132,7 @@ class _FlawlessGlassCardState extends State<FlawlessGlassCard> {
       (props.doubleValue('borderOpacity') * 0.4).clamp(0.0, 1.0),
     );
     final specularWidth = _optDouble(props, 'specularWidth', borderWidth);
+    final outerEdgeOpacity = _optDouble(props, 'outerEdgeOpacity', 0.04);
 
     final legacyShadowOpacity = props.doubleValue('shadowOpacity');
     final ambientShadowColor = _tokenColor(
@@ -238,6 +239,9 @@ class _FlawlessGlassCardState extends State<FlawlessGlassCard> {
                 ),
                 bottomColor: specularBottomBase.withValues(
                   alpha: specularBottomOpacity.clamp(0.0, 1.0),
+                ),
+                outerEdgeColor: _hex(colors.onSurface).withValues(
+                  alpha: outerEdgeOpacity.clamp(0.0, 1.0),
                 ),
               ),
             ),
