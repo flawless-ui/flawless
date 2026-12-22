@@ -7,5 +7,15 @@ export 'contracts/component_state_contract.dart';
 export 'contracts/spacing_contract.dart';
 export 'contracts/motion_contract.dart';
 
+export 'tokens/radius_tokens.dart';
+export 'tokens/opacity_tokens.dart';
+export 'tokens/elevation_tokens.dart';
+export 'tokens/surface_tokens.dart';
+export 'tokens/spring_tokens.dart';
+export 'tokens/layout_tokens.dart';
+export 'tokens/design_tokens.dart';
+
+export 'specs/component_specs.dart';
+
 export 'component_properties_reader.dart';
 export 'component_enums.dart';

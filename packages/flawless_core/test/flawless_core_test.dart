@@ -66,6 +66,8 @@ class ExampleComponentProperties implements FlawlessComponentProperties {
 
 class ExampleDesignSystem implements FlawlessDesignSystem {
   @override
+  String get id => 'example';
+  @override
   FlawlessColorScheme get colorScheme => ExampleColorScheme();
   @override
   FlawlessTypography get typography => ExampleTypography();
@@ -78,6 +80,8 @@ class ExampleDesignSystem implements FlawlessDesignSystem {
   FlawlessSpacing get spacing => _ExampleSpacing();
   @override
   FlawlessMotion get motion => _ExampleMotion();
+  @override
+  FlawlessDesignTokens get tokens => FlawlessDesignTokens.standard;
 }
 
 class _ExampleSpacing implements FlawlessSpacing {
@@ -180,6 +184,121 @@ void main() {
         FlawlessCardPadding.md,
         FlawlessCardPadding.lg,
       ]);
+    });
+  });
+
+  group('Typed W3C DTCG tokens JSON round-trip', () {
+    test('FlawlessRadiusScale round-trips and supports equality', () {
+      const scale = FlawlessRadiusScale.standard;
+      final restored = FlawlessRadiusScale.fromJson(scale.toJson());
+      expect(restored, equals(scale));
+      expect(scale.copyWith(md: 16).md, 16);
+    });
+
+    test('FlawlessOpacityScale round-trips and supports equality', () {
+      const scale = FlawlessOpacityScale.standard;
+      expect(FlawlessOpacityScale.fromJson(scale.toJson()), equals(scale));
+      expect(scale.copyWith(frosted: 0.7).frosted, 0.7);
+    });
+
+    test('FlawlessElevationScale round-trips layered shadows', () {
+      const elevation = FlawlessElevationScale.standard;
+      final restored = FlawlessElevationScale.fromJson(elevation.toJson());
+      expect(restored, equals(elevation));
+      expect(restored.md.length, 2);
+    });
+
+    test('FlawlessSurfaceTokens frosted and solid round-trip cleanly', () {
+      expect(
+        FlawlessSurfaceTokens.fromJson(FlawlessSurfaceTokens.frosted.toJson()),
+        equals(FlawlessSurfaceTokens.frosted),
+      );
+      expect(
+        FlawlessSurfaceTokens.fromJson(FlawlessSurfaceTokens.solid.toJson()),
+        equals(FlawlessSurfaceTokens.solid),
+      );
+    });
+
+    test('FlawlessMotionTokens and FlawlessSpringSpec round-trip cleanly', () {
+      expect(
+        FlawlessSpringSpec.fromJson(FlawlessSpringSpec.bouncy.toJson()),
+        equals(FlawlessSpringSpec.bouncy),
+      );
+      expect(
+        FlawlessMotionTokens.fromJson(FlawlessMotionTokens.standard.toJson()),
+        equals(FlawlessMotionTokens.standard),
+      );
+    });
+
+    test('FlawlessBreakpointScale resolves device form factors accurately', () {
+      const bp = FlawlessBreakpointScale.standard;
+      expect(bp.resolveFormFactor(200), FlawlessDeviceFormFactor.watch);
+      expect(bp.resolveFormFactor(390), FlawlessDeviceFormFactor.phone);
+      expect(bp.resolveFormFactor(834), FlawlessDeviceFormFactor.tablet);
+      expect(bp.resolveFormFactor(1440), FlawlessDeviceFormFactor.desktop);
+      expect(FlawlessBreakpointScale.fromJson(bp.toJson()), equals(bp));
+    });
+
+    test('FlawlessDensity exposes expected scale factors', () {
+      expect(FlawlessDensity.compact.scaleFactor, 0.85);
+      expect(FlawlessDensity.comfortable.scaleFactor, 1.0);
+      expect(FlawlessDensity.spacious.scaleFactor, 1.15);
+    });
+
+    test('FlawlessDesignTokens full bundle round-trips cleanly', () {
+      const tokens = FlawlessDesignTokens.standard;
+      final restored = FlawlessDesignTokens.fromJson(tokens.toJson());
+      expect(restored, equals(tokens));
+    });
+
+    test('FlawlessButtonStyleSpec and FlawlessCardStyleSpec round-trip', () {
+      const buttonSpec = FlawlessButtonStyleSpec(
+        radii: {
+          FlawlessButtonRadius.none: 0,
+          FlawlessButtonRadius.md: 18,
+          FlawlessButtonRadius.pill: 999,
+        },
+        paddings: {
+          FlawlessButtonSize.sm:
+              FlawlessEdgePadding(horizontal: 14, vertical: 10),
+          FlawlessButtonSize.md:
+              FlawlessEdgePadding(horizontal: 18, vertical: 12),
+        },
+        iconOnlyPadding: {
+          FlawlessButtonSize.sm: 6,
+          FlawlessButtonSize.md: 8,
+        },
+        iconOnlySize: {
+          FlawlessButtonSize.sm: 18,
+          FlawlessButtonSize.md: 20,
+        },
+        surface: FlawlessSurfaceTokens.frosted,
+        disabledOpacity: 0.45,
+        iconGap: 10,
+        loaderStrokeWidth: 2.2,
+        pressScale: 0.965,
+        pressHighlightBoost: 0.08,
+      );
+      expect(
+        FlawlessButtonStyleSpec.fromJson(buttonSpec.toJson()),
+        equals(buttonSpec),
+      );
+
+      const cardSpec = FlawlessCardStyleSpec(
+        borderRadius: 32,
+        surface: FlawlessSurfaceTokens.frosted,
+        paddings: {
+          FlawlessCardPadding.none:
+              FlawlessEdgePadding(horizontal: 0, vertical: 0),
+          FlawlessCardPadding.md:
+              FlawlessEdgePadding(horizontal: 20, vertical: 18),
+        },
+        pressScale: 0.985,
+      );
+      expect(
+        FlawlessCardStyleSpec.fromJson(cardSpec.toJson()),
+        equals(cardSpec),
+      );
     });
   });
 }
