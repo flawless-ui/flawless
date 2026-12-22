@@ -99,6 +99,8 @@ class _FlawlessGlassButtonState extends State<FlawlessGlassButton> {
     final disabledOpacity = props.doubleValue('disabledOpacity');
     final outlineBorderWidth = props.doubleValue('outlineBorderWidth');
     final paddingMap = props.mapValue('padding');
+    final iconOnlyPaddingMap = _optMap(props, 'iconOnlyPadding');
+    final iconOnlySizeMap = _optMap(props, 'iconOnlySize');
     final radiiMap = props.mapValue('radii');
     final iconGap = props.doubleValue('iconGap');
     final loaderStrokeWidth = props.doubleValue('loaderStrokeWidth');
@@ -190,7 +192,16 @@ class _FlawlessGlassButtonState extends State<FlawlessGlassButton> {
     );
     final borderRadiusGeometry = BorderRadius.circular(resolvedRadius);
 
-    final padding = _paddingForSize(widget.size, paddingMap);
+    final hasLabel = widget.label.trim().isNotEmpty;
+    final isIconOnly = !hasLabel &&
+        (widget.leadingIcon != null || widget.trailingIcon != null);
+
+    final padding = isIconOnly
+        ? _iconOnlyPaddingForSize(widget.size, iconOnlyPaddingMap)
+        : _paddingForSize(widget.size, paddingMap);
+    final resolvedIconSize = isIconOnly
+        ? _iconOnlySizeForSize(widget.size, iconOnlySizeMap)
+        : baseTextStyle.fontSize!;
     final effectiveOnPressed = widget.isLoading ? null : widget.onPressed;
     final isEnabled = effectiveOnPressed != null;
 
@@ -199,6 +210,8 @@ class _FlawlessGlassButtonState extends State<FlawlessGlassButton> {
       foreground: resolved.foreground,
       iconGap: iconGap,
       loaderStrokeWidth: loaderStrokeWidth,
+      iconSize: resolvedIconSize,
+      isIconOnly: isIconOnly,
     );
 
     final isTransparentFill = effectiveFillOpacity <= 0;
@@ -295,7 +308,7 @@ class _FlawlessGlassButtonState extends State<FlawlessGlassButton> {
             child: IconTheme(
               data: IconThemeData(
                 color: resolved.foreground,
-                size: baseTextStyle.fontSize,
+                size: resolvedIconSize,
               ),
               child: Center(child: child),
             ),
@@ -379,6 +392,8 @@ class _FlawlessGlassButtonState extends State<FlawlessGlassButton> {
     required Color foreground,
     required double iconGap,
     required double loaderStrokeWidth,
+    required double iconSize,
+    required bool isIconOnly,
   }) {
     final hasLabel = widget.label.trim().isNotEmpty;
 
@@ -388,8 +403,8 @@ class _FlawlessGlassButtonState extends State<FlawlessGlassButton> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           SizedBox(
-            width: textStyle.fontSize,
-            height: textStyle.fontSize,
+            width: isIconOnly ? iconSize : textStyle.fontSize,
+            height: isIconOnly ? iconSize : textStyle.fontSize,
             child: CircularProgressIndicator(
               strokeWidth: loaderStrokeWidth,
               valueColor: AlwaysStoppedAnimation<Color>(foreground),
@@ -410,11 +425,24 @@ class _FlawlessGlassButtonState extends State<FlawlessGlassButton> {
       );
     }
 
+    if (isIconOnly) {
+      final icon = widget.leadingIcon ?? widget.trailingIcon!;
+      return Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: IconTheme(
+            data: IconThemeData(size: iconSize, color: foreground),
+            child: icon,
+          ),
+        ),
+      );
+    }
+
     final children = <Widget>[];
     if (widget.leadingIcon != null) {
       children.add(
         IconTheme(
-          data: IconThemeData(size: textStyle.fontSize, color: foreground),
+          data: IconThemeData(size: iconSize, color: foreground),
           child: widget.leadingIcon!,
         ),
       );
@@ -441,21 +469,8 @@ class _FlawlessGlassButtonState extends State<FlawlessGlassButton> {
       }
       children.add(
         IconTheme(
-          data: IconThemeData(size: textStyle.fontSize, color: foreground),
+          data: IconThemeData(size: iconSize, color: foreground),
           child: widget.trailingIcon!,
-        ),
-      );
-    }
-
-    if (children.length == 1 && widget.leadingIcon != null) {
-      return Center(
-        child: SizedBox(
-          width: textStyle.fontSize,
-          height: textStyle.fontSize,
-          child: FittedBox(
-            fit: BoxFit.contain,
-            child: children.first,
-          ),
         ),
       );
     }
@@ -652,6 +667,48 @@ class _FlawlessGlassButtonState extends State<FlawlessGlassButton> {
     }
 
     return EdgeInsets.zero;
+  }
+
+  EdgeInsetsGeometry _iconOnlyPaddingForSize(
+    FlawlessButtonSize size,
+    Map<String, dynamic> iconOnlyPaddingMap,
+  ) {
+    final key = switch (size) {
+      FlawlessButtonSize.sm => 'sm',
+      FlawlessButtonSize.md => 'md',
+      FlawlessButtonSize.lg => 'lg',
+    };
+
+    final fallback = switch (size) {
+      FlawlessButtonSize.sm => 6.0,
+      FlawlessButtonSize.md => 8.0,
+      FlawlessButtonSize.lg => 10.0,
+    };
+
+    final entry = iconOnlyPaddingMap[key];
+    if (entry is num) return EdgeInsets.all(entry.toDouble());
+    return EdgeInsets.all(fallback);
+  }
+
+  double _iconOnlySizeForSize(
+    FlawlessButtonSize size,
+    Map<String, dynamic> iconOnlySizeMap,
+  ) {
+    final key = switch (size) {
+      FlawlessButtonSize.sm => 'sm',
+      FlawlessButtonSize.md => 'md',
+      FlawlessButtonSize.lg => 'lg',
+    };
+
+    final fallback = switch (size) {
+      FlawlessButtonSize.sm => 18.0,
+      FlawlessButtonSize.md => 20.0,
+      FlawlessButtonSize.lg => 22.0,
+    };
+
+    final entry = iconOnlySizeMap[key];
+    if (entry is num) return entry.toDouble();
+    return fallback;
   }
 
   double _fontSizeForSize(double baseSize, FlawlessButtonSize size) {

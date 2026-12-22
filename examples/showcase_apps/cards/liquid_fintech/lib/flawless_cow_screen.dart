@@ -49,8 +49,9 @@ class _FlawlessCowScreenState extends State<FlawlessCowScreen> {
                       child: FlawlessButton(
                         label: '',
                         variant: FlawlessButtonVariant.surface,
+                        size: FlawlessButtonSize.md,
                         radius: FlawlessButtonRadius.pill,
-                        leadingIcon: const Icon(Icons.notifications_outlined),
+                        leadingIcon: const Icon(Icons.notifications_rounded),
                         onPressed: () {},
                       ),
                     ),
@@ -85,16 +86,17 @@ class _FlawlessCowScreenState extends State<FlawlessCowScreen> {
                           ),
                           const SizedBox(width: 12),
                           SizedBox(
-                            height: 42,
-                            width: 42,
+                            height: 44,
+                            width: 44,
                             child: FlawlessButton(
                               label: '',
                               variant: FlawlessButtonVariant.surface,
+                              size: FlawlessButtonSize.md,
                               radius: FlawlessButtonRadius.pill,
                               leadingIcon: Icon(
                                 _hideBalance
-                                    ? Icons.visibility_off_outlined
-                                    : Icons.visibility_outlined,
+                                    ? Icons.visibility_off_rounded
+                                    : Icons.visibility_rounded,
                               ),
                               onPressed: () {
                                 setState(() => _hideBalance = !_hideBalance);
@@ -114,7 +116,9 @@ class _FlawlessCowScreenState extends State<FlawlessCowScreen> {
                                 label: 'Send',
                                 radius: FlawlessButtonRadius.pill,
                                 variant: FlawlessButtonVariant.primary,
-                                leadingIcon: const Icon(Icons.north_east),
+                                leadingIcon: const Icon(
+                                  Icons.north_east_rounded,
+                                ),
                                 onPressed: () {},
                               ),
                             ),
@@ -139,8 +143,9 @@ class _FlawlessCowScreenState extends State<FlawlessCowScreen> {
                             child: FlawlessButton(
                               label: '',
                               variant: FlawlessButtonVariant.surface,
+                              size: FlawlessButtonSize.md,
                               radius: FlawlessButtonRadius.pill,
-                              leadingIcon: const Icon(Icons.more_horiz),
+                              leadingIcon: const Icon(Icons.more_horiz_rounded),
                               onPressed: () {},
                             ),
                           ),

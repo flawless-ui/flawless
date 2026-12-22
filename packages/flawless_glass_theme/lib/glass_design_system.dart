@@ -10,7 +10,7 @@ class GlassColorScheme implements FlawlessColorScheme {
   @override
   String get secondary => '#64748B';
   @override
-  String get background => '#F2F3F5';
+  String get background => '#ECEEF1';
   @override
   String get surface => '#FFFFFF';
   @override
@@ -105,6 +105,16 @@ class GlassButtonComponentProperties implements FlawlessComponentProperties {
           'sm': {'h': 14.0, 'v': 10.0},
           'md': {'h': 18.0, 'v': 12.0},
           'lg': {'h': 22.0, 'v': 14.0},
+        },
+        'iconOnlyPadding': {
+          'sm': 6.0,
+          'md': 8.0,
+          'lg': 10.0,
+        },
+        'iconOnlySize': {
+          'sm': 18.0,
+          'md': 20.0,
+          'lg': 22.0,
         },
         'iconGap': 10.0,
         'loaderStrokeWidth': 2.2,

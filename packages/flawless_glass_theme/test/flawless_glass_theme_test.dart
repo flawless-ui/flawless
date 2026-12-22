@@ -55,5 +55,7 @@ void main() {
     expect(props['releaseDurationMs'], greaterThan(0));
     expect(props['variantSpecularTopOpacity'], isA<Map<String, dynamic>>());
     expect(props['variantContactShadowOpacity'], isA<Map<String, dynamic>>());
+    expect(props['iconOnlyPadding'], isA<Map<String, dynamic>>());
+    expect(props['iconOnlySize'], isA<Map<String, dynamic>>());
   });
 }

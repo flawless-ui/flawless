@@ -213,4 +213,35 @@ void main() {
     await tester.tap(find.text('Card Child'));
     expect(tapped, isTrue);
   });
+
+  testWidgets(
+      'FlawlessGlassButton icon-only circular button preserves readable icon size',
+      (WidgetTester tester) async {
+    final ds = GlassDesignSystem();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: createGlassTheme(designSystem: ds),
+        home: const Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 42,
+              height: 42,
+              child: FlawlessGlassButton(
+                label: '',
+                variant: FlawlessButtonVariant.surface,
+                size: FlawlessButtonSize.md,
+                radius: FlawlessButtonRadius.pill,
+                leadingIcon: Icon(Icons.notifications_rounded),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final iconSize = tester.getSize(find.byIcon(Icons.notifications_rounded));
+    expect(iconSize.width, greaterThanOrEqualTo(18.0));
+    expect(iconSize.height, greaterThanOrEqualTo(18.0));
+  });
 }
