@@ -17,6 +17,10 @@ dependencies:
 dependency_overrides:
   flawless_core:
     path: ../../flawless_core
+  flawless_theme:
+    path: ../../flawless_theme
+  flawless_ui:
+    path: ../../flawless_ui
   flawless_material3_theme:
     path: ../../flawless_material3_theme
 

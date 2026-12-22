@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:flawless_theme/flawless_theme.dart';
-import 'package:flawless_material3_theme/flawless_material3_theme.dart';
+import 'package:flawless_glass_components/flawless_glass_components.dart';
 import 'package:flawless_glass_theme/flawless_glass_theme.dart';
+import 'package:flawless_material3_components/flawless_material3_components.dart';
+import 'package:flawless_material3_theme/flawless_material3_theme.dart';
+import 'package:flawless_theme/flawless_theme.dart';
+import 'package:flutter/material.dart';
 import 'flawless_cow_screen.dart';
 import 'flawless_active_theme.dart';
 
@@ -20,6 +22,8 @@ class _FlawlessAppRootState extends State<FlawlessAppRoot> {
   @override
   void initState() {
     super.initState();
+    FlawlessGlass.register();
+    FlawlessMaterial3.register();
     _controller = FlawlessThemeController();
     _material3DesignSystem = Material3DesignSystem();
     _glassDesignSystem = GlassDesignSystem();
