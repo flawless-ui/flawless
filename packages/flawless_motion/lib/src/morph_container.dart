@@ -1,14 +1,21 @@
+import 'dart:math' as math;
+
 import 'package:flawless_core/flawless_core.dart';
 import 'package:flutter/widgets.dart';
 
 import 'motion_scope.dart';
-import 'spring_builder.dart';
+import 'spring_physics.dart';
 
 /// Spring-driven container that smoothly morphs its dimensions, corner radius,
 /// and padding using velocity-preserving physics.
 ///
 /// Designed for concentric pill-to-sheet morphs, expanding cards, and fluid
 /// adaptive controls while staying isolated inside a [RepaintBoundary].
+///
+/// The inner content is laid out at its target resting bounds inside an
+/// [OverflowBox] clipped by [ClipRRect], preventing transient `RenderFlex`
+/// overflows while the outer surface animates between compact and expanded
+/// sizes.
 class FlawlessMorphContainer extends StatefulWidget {
   /// Target width in logical pixels (or `null` to expand to parent width).
   final double? width;
@@ -57,28 +64,61 @@ class FlawlessMorphContainer extends StatefulWidget {
   State<FlawlessMorphContainer> createState() => _FlawlessMorphContainerState();
 }
 
-class _FlawlessMorphContainerState extends State<FlawlessMorphContainer> {
+class _FlawlessMorphContainerState extends State<FlawlessMorphContainer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
   double? _fromWidth;
   double? _toWidth;
+  double? _curWidth;
+
   double? _fromHeight;
   double? _toHeight;
+  double? _curHeight;
+
   late BorderRadius _fromRadius;
   late BorderRadius _toRadius;
+  late BorderRadius _curRadius;
+
   late EdgeInsets _fromPadding;
   late EdgeInsets _toPadding;
-  int _generation = 0;
+  late EdgeInsets _curPadding;
 
   @override
   void initState() {
     super.initState();
     _fromWidth = widget.width;
     _toWidth = widget.width;
+    _curWidth = widget.width;
+
     _fromHeight = widget.height;
     _toHeight = widget.height;
+    _curHeight = widget.height;
+
     _fromRadius = widget.borderRadius;
     _toRadius = widget.borderRadius;
-    _fromPadding = widget.padding.resolve(TextDirection.ltr);
-    _toPadding = _fromPadding;
+    _curRadius = widget.borderRadius;
+
+    final resolvedPadding = widget.padding.resolve(TextDirection.ltr);
+    _fromPadding = resolvedPadding;
+    _toPadding = resolvedPadding;
+    _curPadding = resolvedPadding;
+
+    _controller = AnimationController.unbounded(vsync: this, value: 1.0)
+      ..addListener(_handleTick);
+  }
+
+  void _handleTick() {
+    final progress = _controller.value;
+    final clamped = progress.clamp(0.0, 1.0);
+    final w = _lerpNullable(_fromWidth, _toWidth, progress);
+    final h = _lerpNullable(_fromHeight, _toHeight, progress);
+    _curWidth = w != null && w < 0 ? 0.0 : w;
+    _curHeight = h != null && h < 0 ? 0.0 : h;
+    _curRadius =
+        BorderRadius.lerp(_fromRadius, _toRadius, clamped) ?? _toRadius;
+    _curPadding =
+        EdgeInsets.lerp(_fromPadding, _toPadding, clamped) ?? _toPadding;
   }
 
   @override
@@ -90,17 +130,47 @@ class _FlawlessMorphContainerState extends State<FlawlessMorphContainer> {
         widget.borderRadius != oldWidget.borderRadius ||
         nextPadding != _toPadding;
 
-    if (changed) {
+    if (!changed) return;
+
+    _toWidth = widget.width;
+    _toHeight = widget.height;
+    _toRadius = widget.borderRadius;
+    _toPadding = nextPadding;
+
+    if (FlawlessMotionResolver.isReducedMotion(context)) {
+      _controller.stop();
+      _controller.value = 1.0;
       _fromWidth = _toWidth;
-      _toWidth = widget.width;
+      _curWidth = _toWidth;
       _fromHeight = _toHeight;
-      _toHeight = widget.height;
+      _curHeight = _toHeight;
       _fromRadius = _toRadius;
-      _toRadius = widget.borderRadius;
+      _curRadius = _toRadius;
       _fromPadding = _toPadding;
-      _toPadding = nextPadding;
-      _generation++;
+      _curPadding = _toPadding;
+      return;
     }
+
+    // Capture live mid-flight geometry so retargeting never snaps or jumps.
+    _fromWidth = _curWidth ?? _toWidth;
+    _fromHeight = _curHeight ?? _toHeight;
+    _fromRadius = _curRadius;
+    _fromPadding = _curPadding;
+
+    final springSpec =
+        widget.spring ?? FlawlessMotionResolver.tokensOf(context).springGentle;
+    final simulation = FlawlessSpring(springSpec).createSimulation(
+      start: 0.0,
+      end: 1.0,
+    );
+    _controller.animateWith(simulation);
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_handleTick);
+    _controller.dispose();
+    super.dispose();
   }
 
   double? _lerpNullable(double? a, double? b, double t) {
@@ -110,9 +180,6 @@ class _FlawlessMorphContainerState extends State<FlawlessMorphContainer> {
 
   @override
   Widget build(BuildContext context) {
-    final springSpec =
-        widget.spring ?? FlawlessMotionResolver.tokensOf(context).springGentle;
-
     if (FlawlessMotionResolver.isReducedMotion(context)) {
       return _buildSurface(
         width: widget.width,
@@ -123,33 +190,14 @@ class _FlawlessMorphContainerState extends State<FlawlessMorphContainer> {
     }
 
     return FlawlessMotionBoundary(
-      child: FlawlessSpringBuilder(
-        key: ValueKey(_generation),
-        initialValue: _generation == 0 ? 1.0 : 0.0,
-        target: 1.0,
-        spring: springSpec,
-        builder: (context, progress, _) {
-          final clamped = progress.clamp(0.0, 1.35);
-          final w = _lerpNullable(_fromWidth, _toWidth, progress);
-          final h = _lerpNullable(_fromHeight, _toHeight, progress);
-          final radius = BorderRadius.lerp(
-                _fromRadius,
-                _toRadius,
-                clamped.clamp(0.0, 1.0),
-              ) ??
-              _toRadius;
-          final pad = EdgeInsets.lerp(
-                _fromPadding,
-                _toPadding,
-                clamped.clamp(0.0, 1.0),
-              ) ??
-              _toPadding;
-
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
           return _buildSurface(
-            width: w != null && w < 0 ? 0 : w,
-            height: h != null && h < 0 ? 0 : h,
-            borderRadius: radius,
-            padding: pad,
+            width: _curWidth,
+            height: _curHeight,
+            borderRadius: _curRadius,
+            padding: _curPadding,
           );
         },
       ),
@@ -174,9 +222,35 @@ class _FlawlessMorphContainerState extends State<FlawlessMorphContainer> {
       decoration: effectiveDecoration,
       child: ClipRRect(
         borderRadius: borderRadius,
-        child: Padding(
-          padding: padding,
-          child: widget.child,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isAnimating = _controller.isAnimating;
+            final layoutW =
+                isAnimating && _fromWidth != null && _toWidth != null
+                    ? math.max(_fromWidth!, _toWidth!)
+                    : _toWidth;
+            final layoutH =
+                isAnimating && _fromHeight != null && _toHeight != null
+                    ? math.max(_fromHeight!, _toHeight!)
+                    : _toHeight;
+            final maxW = layoutW ?? constraints.maxWidth;
+            final maxH = layoutH ?? constraints.maxHeight;
+            return OverflowBox(
+              alignment: widget.alignment,
+              minWidth: 0,
+              maxWidth: maxW,
+              minHeight: 0,
+              maxHeight: maxH,
+              child: SizedBox(
+                width: layoutW,
+                height: layoutH,
+                child: Padding(
+                  padding: padding,
+                  child: widget.child,
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

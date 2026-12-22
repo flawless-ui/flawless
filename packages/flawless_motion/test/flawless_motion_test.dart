@@ -1,6 +1,7 @@
 import 'package:flawless_core/flawless_core.dart';
 import 'package:flawless_motion/flawless_motion.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -21,6 +22,36 @@ void main() {
       expect(curve.transform(0.0), 0.0);
       expect(curve.transform(1.0), 1.0);
       expect(curve.transform(0.3), greaterThan(0.5));
+    });
+
+    test('spring presets have distinct speed and overshoot characteristics',
+        () {
+      final stiffSim = const FlawlessSpring(FlawlessSpringSpec.stiff)
+          .createSimulation(start: 0.0, end: 1.0);
+      final snappySim = const FlawlessSpring(FlawlessSpringSpec.snappy)
+          .createSimulation(start: 0.0, end: 1.0);
+      final standardSim = const FlawlessSpring(FlawlessSpringSpec.standard)
+          .createSimulation(start: 0.0, end: 1.0);
+      final gentleSim = const FlawlessSpring(FlawlessSpringSpec.gentle)
+          .createSimulation(start: 0.0, end: 1.0);
+      final bouncySim = const FlawlessSpring(FlawlessSpringSpec.bouncy)
+          .createSimulation(start: 0.0, end: 1.0);
+
+      // At t = 120ms, stiff and snappy are far ahead of standard and gentle.
+      expect(stiffSim.x(0.12), greaterThan(standardSim.x(0.12)));
+      expect(snappySim.x(0.12), greaterThan(standardSim.x(0.12)));
+      expect(standardSim.x(0.12), greaterThan(gentleSim.x(0.12)));
+
+      // Overshoot profile distinguishes stiff (monotonic), snappy (subtle), and bouncy.
+      double peakOf(SpringSimulation sim) => List.generate(
+            80,
+            (i) => sim.x(i * 0.01),
+          ).reduce((a, b) => a > b ? a : b);
+
+      expect(peakOf(stiffSim), lessThanOrEqualTo(1.01));
+      expect(peakOf(snappySim), greaterThan(1.01));
+      expect(peakOf(snappySim), lessThan(1.06));
+      expect(peakOf(bouncySim), greaterThan(1.05));
     });
   });
 
@@ -252,6 +283,67 @@ void main() {
       final finalSize = tester.getSize(find.byType(FlawlessMorphContainer));
       expect((finalSize.width - 280).abs(), lessThan(1.0));
       expect((finalSize.height - 120).abs(), lessThan(1.0));
+    });
+
+    testWidgets(
+        'does not overflow when morphing between pill and tall multi-line column',
+        (tester) async {
+      Widget buildLab({required bool expanded}) {
+        return MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: FlawlessMorphContainer(
+                width: expanded ? 330 : 200,
+                height: expanded ? 148 : 54,
+                borderRadius: BorderRadius.circular(expanded ? 28 : 999),
+                padding: EdgeInsets.all(expanded ? 20 : 12),
+                spring: FlawlessSpringSpec.snappy,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 160),
+                  child: expanded
+                      ? const Column(
+                          key: ValueKey(true),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text('Spring: snappy'),
+                            SizedBox(height: 6),
+                            Text('mass 1.0 · stiffness 520 · damping 34'),
+                            SizedBox(height: 8),
+                            Text('Tap to collapse pill'),
+                          ],
+                        )
+                      : const Center(
+                          key: ValueKey(false),
+                          child: Text('Tap to Morph Pill'),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      await tester.pumpWidget(buildLab(expanded: false));
+      expect(tester.takeException(), isNull);
+
+      // Expand pill -> tall column and check intermediate frames.
+      await tester.pumpWidget(buildLab(expanded: true));
+      for (final ms in [0, 16, 32, 60]) {
+        await tester.pump(Duration(milliseconds: ms));
+        expect(tester.takeException(), isNull);
+      }
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      // Collapse tall column -> pill and check intermediate frames.
+      await tester.pumpWidget(buildLab(expanded: false));
+      for (final ms in [0, 16, 32, 60, 140]) {
+        await tester.pump(Duration(milliseconds: ms));
+        expect(tester.takeException(), isNull);
+      }
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     });
   });
 

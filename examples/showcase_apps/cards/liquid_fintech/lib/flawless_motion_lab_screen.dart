@@ -206,45 +206,56 @@ class _FlawlessMotionLabScreenState extends State<FlawlessMotionLabScreen> {
                           ),
                         ],
                       ),
-                      child: _expanded
-                          ? Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  'Spring: $_springName',
-                                  style: textTheme.titleSmall?.copyWith(
+                      child: AnimatedSwitcher(
+                        duration: _reducedMotion
+                            ? Duration.zero
+                            : const Duration(milliseconds: 160),
+                        child: _expanded
+                            ? Column(
+                                key: const ValueKey(true),
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    'Spring: $_springName',
+                                    style: textTheme.titleSmall?.copyWith(
+                                      color: cs.onPrimary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    'mass ${_activeSpring.mass} · '
+                                    'stiffness ${_activeSpring.stiffness.toInt()} · '
+                                    'damping ${_activeSpring.damping.toInt()}',
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: cs.onPrimary.withValues(
+                                        alpha: 0.78,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Tap to collapse pill',
+                                    style: textTheme.labelSmall?.copyWith(
+                                      color: cs.onPrimary.withValues(
+                                        alpha: 0.65,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Center(
+                                key: const ValueKey(false),
+                                child: Text(
+                                  'Tap to Morph Pill',
+                                  style: textTheme.labelLarge?.copyWith(
                                     color: cs.onPrimary,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w500,
                                   ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'mass ${_activeSpring.mass} · '
-                                  'stiffness ${_activeSpring.stiffness.toInt()} · '
-                                  'damping ${_activeSpring.damping.toInt()}',
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: cs.onPrimary.withValues(alpha: 0.78),
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'Tap to collapse pill',
-                                  style: textTheme.labelSmall?.copyWith(
-                                    color: cs.onPrimary.withValues(alpha: 0.65),
-                                  ),
-                                ),
-                              ],
-                            )
-                          : Center(
-                              child: Text(
-                                'Tap to Morph Pill',
-                                style: textTheme.labelLarge?.copyWith(
-                                  color: cs.onPrimary,
-                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
-                            ),
+                      ),
                     ),
                   ),
                 ),
