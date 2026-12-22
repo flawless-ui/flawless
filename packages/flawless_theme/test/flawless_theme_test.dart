@@ -99,6 +99,7 @@ void main() {
 }
 
 class _TestDesignSystem implements FlawlessDesignSystem {
+  @override
   final String id;
   const _TestDesignSystem(this.id);
 
@@ -116,6 +117,9 @@ class _TestDesignSystem implements FlawlessDesignSystem {
 
   @override
   FlawlessMotion get motion => _TestMotion();
+
+  @override
+  FlawlessDesignTokens get tokens => FlawlessDesignTokens.standard;
 }
 
 class _TestColorScheme implements FlawlessColorScheme {
