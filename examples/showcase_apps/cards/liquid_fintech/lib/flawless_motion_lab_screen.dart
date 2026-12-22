@@ -189,6 +189,7 @@ class _FlawlessMotionLabScreenState extends State<FlawlessMotionLabScreen> {
                 Center(
                   child: FlawlessTactilePress(
                     haptic: FlawlessHapticType.selection,
+                    spring: _activeSpring,
                     onTap: () => setState(() => _expanded = !_expanded),
                     child: FlawlessMorphContainer(
                       width: _expanded ? 330 : 200,
@@ -209,7 +210,7 @@ class _FlawlessMotionLabScreenState extends State<FlawlessMotionLabScreen> {
                       child: AnimatedSwitcher(
                         duration: _reducedMotion
                             ? Duration.zero
-                            : const Duration(milliseconds: 160),
+                            : const Duration(milliseconds: 110),
                         child: _expanded
                             ? Column(
                                 key: const ValueKey(true),

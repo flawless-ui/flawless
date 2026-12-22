@@ -36,11 +36,11 @@ class FlawlessSpringSpec {
     damping: 34.0,
   );
 
-  /// Smooth, calm spring for large surfaces and modal transitions (ζ ≈ 0.91, ~550ms settle).
+  /// Smooth, unhurried spring for large surfaces and modal transitions (ζ ≈ 0.93, ~680ms settle).
   static const FlawlessSpringSpec gentle = FlawlessSpringSpec(
     mass: 1.0,
-    stiffness: 120.0,
-    damping: 20.0,
+    stiffness: 65.0,
+    damping: 15.0,
   );
 
   /// Expressive spring with noticeable tactile bounce (ζ ≈ 0.41).
