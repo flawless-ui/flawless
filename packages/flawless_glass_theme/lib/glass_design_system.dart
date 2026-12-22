@@ -6,11 +6,11 @@ import 'package:flawless_core/flawless_core.dart';
 /// Glass (glassmorphism) color tokens for Flawless.
 class GlassColorScheme implements FlawlessColorScheme {
   @override
-  String get primary => '#0B0F1A';
+  String get primary => '#111318';
   @override
-  String get secondary => '#6B7280';
+  String get secondary => '#64748B';
   @override
-  String get background => '#F3F4F6';
+  String get background => '#F2F3F5';
   @override
   String get surface => '#FFFFFF';
   @override
@@ -18,11 +18,11 @@ class GlassColorScheme implements FlawlessColorScheme {
   @override
   String get onPrimary => '#FFFFFF';
   @override
-  String get onSecondary => '#001018';
+  String get onSecondary => '#0F172A';
   @override
-  String get onBackground => '#0F172A';
+  String get onBackground => '#111318';
   @override
-  String get onSurface => '#0F172A';
+  String get onSurface => '#111318';
   @override
   String get onError => '#FFFFFF';
 }
@@ -81,9 +81,14 @@ class GlassTextStyle implements FlawlessTextStyle {
 }
 
 /// Default component properties for glass buttons.
+///
+/// Defines sizing, radii, frosted surface diffusion, directional specular rim
+/// lighting, layered elevation shadows, and tactile press feedback tokens.
 class GlassButtonComponentProperties implements FlawlessComponentProperties {
+  /// Creates the default glass button component properties.
   GlassButtonComponentProperties();
 
+  /// Map of default property values used by glass buttons.
   @override
   Map<String, dynamic> get properties => {
         'borderRadius': 18.0,
@@ -103,72 +108,124 @@ class GlassButtonComponentProperties implements FlawlessComponentProperties {
         },
         'iconGap': 10.0,
         'loaderStrokeWidth': 2.2,
-        'glassBlurSigma': 62.0,
-        'glassOpacity': 0.045,
+        'glassBlurSigma': 16.0,
+        'glassOpacity': 0.85,
         'variantFillOpacity': {
-          'primary': 0.075,
-          'secondary': 0.065,
-          'surface': 0.06,
+          'primary': 0.98,
+          'secondary': 0.88,
+          'surface': 0.92,
           'outline': 0.0,
-          'ghost': 0.0,
-          'destructive': 0.075,
-          'inverse': 0.075,
+          'ghost': 0.55,
+          'destructive': 0.92,
+          'inverse': 0.94,
         },
-        'borderOpacity': 0.10,
+        'borderOpacity': 0.45,
         'variantBorderOpacity': {
+          'primary': 0.24,
+          'secondary': 0.72,
+          'surface': 0.90,
+          'outline': 0.26,
+          'ghost': 0.65,
+          'destructive': 0.32,
+          'inverse': 0.28,
+        },
+        'highlightOpacity': 0.16,
+        'specularTopColor': '#FFFFFF',
+        'specularBottomColor': '#94A3B8',
+        'specularWidth': 1.15,
+        'variantSpecularTopOpacity': {
+          'primary': 0.26,
+          'secondary': 0.82,
+          'surface': 0.95,
+          'outline': 0.30,
+          'ghost': 0.75,
+          'destructive': 0.30,
+          'inverse': 0.28,
+        },
+        'variantSpecularBottomOpacity': {
           'primary': 0.06,
-          'secondary': 0.10,
-          'surface': 0.10,
-          'outline': 0.20,
-          'ghost': 0.0,
+          'secondary': 0.18,
+          'surface': 0.20,
+          'outline': 0.14,
+          'ghost': 0.12,
           'destructive': 0.14,
           'inverse': 0.08,
         },
-        'highlightOpacity': 0.05,
-        'shadowOpacity': 0.05,
+        'shadowOpacity': 0.06,
+        'ambientShadowColor': '#0F172A',
+        'ambientShadowBlur': 20.0,
+        'ambientShadowOffsetY': 8.0,
+        'contactShadowColor': '#0F172A',
+        'contactShadowBlur': 6.0,
+        'contactShadowOffsetY': 2.0,
         'variantShadowOpacity': {
-          'primary': 0.05,
+          'primary': 0.18,
           'secondary': 0.05,
-          'surface': 0.04,
+          'surface': 0.06,
           'outline': 0.0,
-          'ghost': 0.0,
-          'destructive': 0.05,
-          'inverse': 0.05,
+          'ghost': 0.025,
+          'destructive': 0.12,
+          'inverse': 0.10,
         },
+        'variantContactShadowOpacity': {
+          'primary': 0.12,
+          'secondary': 0.03,
+          'surface': 0.035,
+          'outline': 0.0,
+          'ghost': 0.015,
+          'destructive': 0.06,
+          'inverse': 0.06,
+        },
+        'pressScale': 0.965,
+        'pressDurationMs': 110,
+        'releaseDurationMs': 240,
+        'pressHighlightBoost': 0.08,
         'colors': {
           'primary': {
-            'background': '#FFFFFF',
-            'foreground': '#0B0F1A',
-            'border': 'transparent',
+            'background': '#14161B',
+            'backgroundTop': '#2A2E37',
+            'backgroundBottom': '#0E1015',
+            'foreground': '#FFFFFF',
+            'border': '#FFFFFF',
           },
           'secondary': {
-            'background': '#FFFFFF',
-            'foreground': '#0B0F1A',
+            'background': '#F8FAFC',
+            'backgroundTop': '#FFFFFF',
+            'backgroundBottom': '#EEF2F6',
+            'foreground': '#111318',
             'border': '#FFFFFF',
           },
           'surface': {
             'background': '#FFFFFF',
-            'foreground': '#0B0F1A',
+            'backgroundTop': '#FFFFFF',
+            'backgroundBottom': '#F4F5F7',
+            'foreground': '#111318',
             'border': '#FFFFFF',
           },
           'outline': {
             'background': 'transparent',
-            'foreground': '#0B0F1A',
-            'border': '#FFFFFF',
+            'foreground': '#111318',
+            'border': '#111318',
           },
           'ghost': {
-            'background': 'transparent',
-            'foreground': '#0B0F1A',
-            'border': 'transparent',
+            'background': '#FFFFFF',
+            'backgroundTop': '#FFFFFF',
+            'backgroundBottom': '#F4F5F7',
+            'foreground': '#64748B',
+            'border': '#FFFFFF',
           },
           'destructive': {
             'background': '#FEE2E2',
+            'backgroundTop': '#FEE2E2',
+            'backgroundBottom': '#FECACA',
             'foreground': '#7F1D1D',
             'border': '#EF4444',
           },
           'inverse': {
             'background': '#F3F4F6',
-            'foreground': '#0B0F1A',
+            'backgroundTop': '#FFFFFF',
+            'backgroundBottom': '#E5E7EB',
+            'foreground': '#111318',
             'border': '#FFFFFF',
           },
         },
@@ -176,6 +233,9 @@ class GlassButtonComponentProperties implements FlawlessComponentProperties {
 }
 
 /// Default component properties for glass cards.
+///
+/// Defines frosted surface diffusion, directional specular rim lighting,
+/// layered ambient and contact elevation shadows, and tactile press tokens.
 class GlassCardComponentProperties implements FlawlessComponentProperties {
   /// Creates the default glass card component properties.
   GlassCardComponentProperties();
@@ -183,21 +243,39 @@ class GlassCardComponentProperties implements FlawlessComponentProperties {
   /// Map of default property values used by glass cards.
   @override
   Map<String, dynamic> get properties => {
-        'borderRadius': 34.0,
-        'borderWidth': 1.0,
-        'glassBlurSigma': 15.0,
-        'glassOpacity': 0.18,
+        'borderRadius': 32.0,
+        'borderWidth': 1.2,
+        'glassBlurSigma': 20.0,
+        'glassOpacity': 0.78,
         'tintColor': '#FFFFFF',
+        'tintTopOpacity': 0.90,
+        'tintBottomOpacity': 0.68,
         'borderColor': '#FFFFFF',
-        'borderOpacity': 0.34,
+        'borderOpacity': 0.42,
         'highlightColor': '#FFFFFF',
-        'highlightOpacity': 0.08,
-        'shadowOpacity': 0.04,
+        'highlightOpacity': 0.42,
+        'innerGlowOpacity': 0.42,
+        'specularTopColor': '#FFFFFF',
+        'specularTopOpacity': 0.95,
+        'specularBottomColor': '#94A3B8',
+        'specularBottomOpacity': 0.22,
+        'specularWidth': 1.25,
+        'shadowOpacity': 0.055,
+        'ambientShadowColor': '#0F172A',
+        'ambientShadowOpacity': 0.055,
+        'ambientShadowBlur': 34.0,
+        'ambientShadowOffsetY': 16.0,
+        'contactShadowColor': '#0F172A',
+        'contactShadowOpacity': 0.035,
+        'contactShadowBlur': 10.0,
+        'contactShadowOffsetY': 3.0,
+        'pressScale': 0.985,
+        'pressDurationMs': 120,
         'padding': {
           'none': {'h': 0.0, 'v': 0.0},
           'sm': {'h': 14.0, 'v': 14.0},
-          'md': {'h': 18.0, 'v': 18.0},
-          'lg': {'h': 26.0, 'v': 26.0},
+          'md': {'h': 20.0, 'v': 18.0},
+          'lg': {'h': 24.0, 'v': 22.0},
         },
       };
 }
