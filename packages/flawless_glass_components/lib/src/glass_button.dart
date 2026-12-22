@@ -151,7 +151,7 @@ class _FlawlessGlassButtonState extends State<FlawlessGlassButton> {
     final baseTextStyle = TextStyle(
       fontFamily: textStyleToken.fontFamily,
       fontSize: _fontSizeForSize(textStyleToken.fontSize, widget.size),
-      fontWeight: FontWeight.w500,
+      fontWeight: FontWeight.w400,
     );
 
     final colorsByVariant = props.mergedMap('colors');

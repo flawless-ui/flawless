@@ -44,11 +44,11 @@ class _FlawlessCowScreenState extends State<FlawlessCowScreen> {
                     ),
                     const Spacer(),
                     SizedBox(
-                      height: 44,
-                      width: 44,
+                      height: 48,
+                      width: 48,
                       child: FlawlessButton(
                         label: '',
-                        variant: FlawlessButtonVariant.surface,
+                        variant: FlawlessButtonVariant.secondary,
                         size: FlawlessButtonSize.md,
                         radius: FlawlessButtonRadius.pill,
                         leadingIcon: const Icon(Icons.notifications_rounded),
@@ -66,9 +66,10 @@ class _FlawlessCowScreenState extends State<FlawlessCowScreen> {
                       Text(
                         'ACCOUNT BALANCE:',
                         style: textTheme.labelMedium?.copyWith(
-                          letterSpacing: 0.6,
-                          fontWeight: FontWeight.w600,
-                          color: cs.onSurface.withValues(alpha: 0.55),
+                          fontSize: 12.5,
+                          letterSpacing: 0.4,
+                          fontWeight: FontWeight.w500,
+                          color: cs.onSurface.withValues(alpha: 0.52),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -78,19 +79,20 @@ class _FlawlessCowScreenState extends State<FlawlessCowScreen> {
                             child: Text(
                               _hideBalance ? '••••••••' : r'$21,530.86',
                               style: textTheme.displaySmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.8,
+                                fontSize: 34,
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: -0.6,
                                 color: cs.onSurface,
                               ),
                             ),
                           ),
                           const SizedBox(width: 12),
                           SizedBox(
-                            height: 44,
-                            width: 44,
+                            height: 42,
+                            width: 42,
                             child: FlawlessButton(
                               label: '',
-                              variant: FlawlessButtonVariant.surface,
+                              variant: FlawlessButtonVariant.secondary,
                               size: FlawlessButtonSize.md,
                               radius: FlawlessButtonRadius.pill,
                               leadingIcon: Icon(
@@ -105,13 +107,13 @@ class _FlawlessCowScreenState extends State<FlawlessCowScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 22),
                       Row(
                         children: [
                           Expanded(
                             flex: 2,
                             child: SizedBox(
-                              height: 48,
+                              height: 50,
                               child: FlawlessButton(
                                 label: 'Send',
                                 radius: FlawlessButtonRadius.pill,
@@ -127,7 +129,7 @@ class _FlawlessCowScreenState extends State<FlawlessCowScreen> {
                           Expanded(
                             flex: 2,
                             child: SizedBox(
-                              height: 48,
+                              height: 50,
                               child: FlawlessButton(
                                 label: 'Withdraw',
                                 variant: FlawlessButtonVariant.surface,
@@ -138,8 +140,8 @@ class _FlawlessCowScreenState extends State<FlawlessCowScreen> {
                           ),
                           const SizedBox(width: 10),
                           SizedBox(
-                            height: 48,
-                            width: 48,
+                            height: 50,
+                            width: 50,
                             child: FlawlessButton(
                               label: '',
                               variant: FlawlessButtonVariant.surface,

@@ -47,6 +47,7 @@ class _FlawlessAppRootState extends State<FlawlessAppRoot> {
         animation: _controller,
         builder: (context, _) {
           return MaterialApp(
+            debugShowCheckedModeBanner: false,
             themeMode: _controller.themeMode,
             theme: _createTheme(Brightness.light),
             darkTheme: _createTheme(Brightness.dark),
