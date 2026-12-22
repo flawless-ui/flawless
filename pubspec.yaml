@@ -11,6 +11,7 @@ workspace:
   - packages/flawless_glass_theme
   - packages/flawless_material3_components
   - packages/flawless_material3_theme
+  - packages/flawless_motion
   - packages/flawless_theme
   - packages/flawless_ui
   - examples/showcase_apps/cards/liquid_fintech
@@ -29,6 +30,7 @@ melos:
         - flawless_glass_theme
         - flawless_material3_components
         - flawless_material3_theme
+        - flawless_motion
         - flawless_theme
         - flawless_ui
   scripts:

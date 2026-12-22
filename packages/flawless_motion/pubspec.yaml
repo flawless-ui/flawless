@@ -1,0 +1,32 @@
+name: flawless_motion
+description: "Physics-based spring motion, tactile interaction states, morphing containers, and choreography primitives for Flawless UI."
+version: 0.1.0-alpha.7
+homepage: https://flawless.codelabmw.dev
+repository: https://github.com/flawless-ui/flawless
+issue_tracker: https://github.com/flawless-ui/flawless/issues
+
+topics:
+  - flutter
+  - animation
+  - motion
+  - physics
+  - design-system
+
+resolution: workspace
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flawless_core: ^0.1.0-alpha.7
+  flawless_theme: ^0.1.0-alpha.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
