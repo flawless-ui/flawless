@@ -59,4 +59,31 @@ void main() {
     expect(find.byType(FlawlessMaterial3Button), findsOneWidget);
     expect(find.byType(FlawlessMaterial3BottomNavBar), findsOneWidget);
   });
+
+  testWidgets('icon-only 42x42 pill button renders cleanly with zero overflow',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: createMaterial3Theme(designSystem: Material3DesignSystem()),
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 42,
+              height: 42,
+              child: FlawlessMaterial3Button(
+                label: '',
+                radius: FlawlessButtonRadius.pill,
+                leadingIcon: const Icon(Icons.visibility_rounded),
+                onPressed: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    final iconSize = tester.getSize(find.byIcon(Icons.visibility_rounded));
+    expect(iconSize.width, greaterThanOrEqualTo(18.0));
+  });
 }

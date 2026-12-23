@@ -13,6 +13,16 @@ class MockThemePersistence implements ThemePersistence {
   }
 }
 
+class MockDesignSystemPersistence implements DesignSystemPersistence {
+  String? _id;
+  @override
+  Future<String?> loadDesignSystemId() async => _id;
+  @override
+  Future<void> saveDesignSystemId(String id) async {
+    _id = id;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   group('FlawlessThemeController', () {
@@ -96,15 +106,209 @@ void main() {
       );
     });
   });
+
+  group('Design-system switching & FlawlessThemeController', () {
+    test('setDesignSystemId updates, notifies, and persists', () async {
+      final dsPersistence = MockDesignSystemPersistence();
+      final controller = FlawlessThemeController(
+        persistence: MockThemePersistence(),
+        designSystemPersistence: dsPersistence,
+        initialDesignSystemId: 'glass',
+      );
+      var notifications = 0;
+      controller.addListener(() => notifications += 1);
+
+      expect(controller.designSystemId, 'glass');
+      await controller.setDesignSystemId('glass');
+      expect(notifications, 0);
+
+      await controller.setDesignSystemId('material3');
+      expect(controller.designSystemId, 'material3');
+      expect(await dsPersistence.loadDesignSystemId(), 'material3');
+      expect(notifications, 1);
+    });
+
+    testWidgets(
+        'FlawlessThemeControllerProvider.maybeOf returns null if absent',
+        (tester) async {
+      FlawlessThemeController? resolved;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) {
+              resolved = FlawlessThemeControllerProvider.maybeOf(context);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      expect(resolved, isNull);
+    });
+  });
+
+  group('createFlawlessThemeData & FlawlessThemeExtension.lerp', () {
+    test('maps colorScheme, scaffold background, and attaches extension', () {
+      const ds = _TestDesignSystem('solid', primaryHex: '#123456');
+      final theme = createFlawlessThemeData(designSystem: ds);
+      expect(theme.colorScheme.primary, const Color(0xFF123456));
+      final ext = theme.extension<FlawlessThemeExtension>();
+      expect(ext, isNotNull);
+      expect(identical(ext!.designSystem, ds), isTrue);
+      expect(ext.tokens, equals(ds.tokens));
+    });
+
+    test('FlawlessThemeExtension.lerp interpolates typed tokens', () {
+      final from = FlawlessThemeExtension(
+        designSystem: const _TestDesignSystem('a'),
+        tokens: FlawlessDesignTokens.standard.copyWith(
+          surface: FlawlessSurfaceTokens.solid,
+        ),
+      );
+      final to = FlawlessThemeExtension(
+        designSystem: const _TestDesignSystem('b'),
+        tokens: FlawlessDesignTokens.standard.copyWith(
+          surface: FlawlessSurfaceTokens.frosted,
+        ),
+      );
+
+      final mid = from.lerp(to, 0.5);
+      expect(mid.designSystem.id, 'b');
+      expect(mid.tokens!.surface.blurSigma, closeTo(10.0, 0.001));
+      expect(mid.morphProgress, closeTo(0.5, 0.001));
+    });
+  });
+
+  group('FlawlessAnimatedTheme morphing', () {
+    final solidDs = _TestDesignSystem(
+      'solid',
+      primaryHex: '#000000',
+      customTokens: FlawlessDesignTokens.standard.copyWith(
+        surface: FlawlessSurfaceTokens.solid,
+      ),
+    );
+    final glassDs = _TestDesignSystem(
+      'glass',
+      primaryHex: '#FFFFFF',
+      customTokens: FlawlessDesignTokens.standard.copyWith(
+        surface: FlawlessSurfaceTokens.frosted,
+      ),
+    );
+
+    testWidgets(
+        'morphs ThemeData and typed tokens across frames and settles at target',
+        (tester) async {
+      Color? seenPrimary;
+      double? seenBlur;
+      bool? seenMorphing;
+
+      Widget buildApp(FlawlessDesignSystem ds) {
+        return MaterialApp(
+          home: FlawlessAnimatedTheme(
+            designSystem: ds,
+            child: Builder(
+              builder: (context) {
+                seenPrimary = Theme.of(context).colorScheme.primary;
+                seenBlur = FlawlessTheme.tokensOf(context).surface.blurSigma;
+                seenMorphing = FlawlessTheme.isMorphingOf(context);
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        );
+      }
+
+      await tester.pumpWidget(buildApp(solidDs));
+      expect(seenPrimary, const Color(0xFF000000));
+      expect(seenBlur, 0.0);
+      expect(seenMorphing, isFalse);
+
+      await tester.pumpWidget(buildApp(glassDs));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 110));
+
+      expect(seenMorphing, isTrue);
+      expect(seenBlur, greaterThan(0.0));
+      expect(seenBlur, lessThan(20.0));
+      expect(seenPrimary, isNot(const Color(0xFF000000)));
+      expect(seenPrimary, isNot(const Color(0xFFFFFFFF)));
+
+      // Retarget mid-flight back to solid.
+      await tester.pumpWidget(buildApp(solidDs));
+      await tester.pumpAndSettle();
+
+      expect(seenPrimary, const Color(0xFF000000));
+      expect(seenBlur, 0.0);
+      expect(seenMorphing, isFalse);
+    });
+
+    testWidgets('snaps immediately under MediaQuery disableAnimations',
+        (tester) async {
+      double? seenBlur;
+      bool? seenMorphing;
+
+      Widget buildApp(FlawlessDesignSystem ds) {
+        return MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: FlawlessAnimatedTheme(
+              designSystem: ds,
+              child: Builder(
+                builder: (context) {
+                  seenBlur = FlawlessTheme.tokensOf(context).surface.blurSigma;
+                  seenMorphing = FlawlessTheme.isMorphingOf(context);
+                  return const SizedBox.shrink();
+                },
+              ),
+            ),
+          ),
+        );
+      }
+
+      await tester.pumpWidget(buildApp(solidDs));
+      await tester.pumpWidget(buildApp(glassDs));
+      expect(seenBlur, 20.0);
+      expect(seenMorphing, isFalse);
+    });
+
+    testWidgets('snaps immediately when reducedMotion is true', (tester) async {
+      double? seenBlur;
+
+      Widget buildApp(FlawlessDesignSystem ds) {
+        return MaterialApp(
+          home: FlawlessAnimatedTheme(
+            designSystem: ds,
+            reducedMotion: true,
+            child: Builder(
+              builder: (context) {
+                seenBlur = FlawlessTheme.tokensOf(context).surface.blurSigma;
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        );
+      }
+
+      await tester.pumpWidget(buildApp(solidDs));
+      await tester.pumpWidget(buildApp(glassDs));
+      expect(seenBlur, 20.0);
+    });
+  });
 }
 
 class _TestDesignSystem implements FlawlessDesignSystem {
   @override
   final String id;
-  const _TestDesignSystem(this.id);
+  final String primaryHex;
+  final FlawlessDesignTokens? customTokens;
+
+  const _TestDesignSystem(
+    this.id, {
+    this.primaryHex = '#0B0F1A',
+    this.customTokens,
+  });
 
   @override
-  FlawlessColorScheme get colorScheme => _TestColorScheme(id);
+  FlawlessColorScheme get colorScheme => _TestColorScheme(primaryHex);
 
   @override
   FlawlessTypography get typography => _TestTypography();
@@ -119,7 +323,8 @@ class _TestDesignSystem implements FlawlessDesignSystem {
   FlawlessMotion get motion => _TestMotion();
 
   @override
-  FlawlessDesignTokens get tokens => FlawlessDesignTokens.standard;
+  FlawlessDesignTokens get tokens =>
+      customTokens ?? FlawlessDesignTokens.standard;
 }
 
 class _TestColorScheme implements FlawlessColorScheme {

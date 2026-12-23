@@ -1,5 +1,8 @@
 import 'package:flawless_core/flawless_core.dart';
+import 'package:flawless_glass_theme/flawless_glass_theme.dart';
+import 'package:flawless_material3_theme/flawless_material3_theme.dart';
 import 'package:flawless_motion/flawless_motion.dart';
+import 'package:flawless_theme/flawless_theme.dart';
 import 'package:flawless_ui/flawless_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -19,8 +22,19 @@ class _FlawlessMotionLabScreenState extends State<FlawlessMotionLabScreen> {
   double _balance = 21530.86;
   bool _expanded = false;
   bool _compareEnd = false;
+  bool _subtreeGlass = false;
   bool _reducedMotion = false;
   String _springName = 'snappy';
+
+  late final GlassDesignSystem _glassDesignSystem;
+  late final Material3DesignSystem _material3DesignSystem;
+
+  @override
+  void initState() {
+    super.initState();
+    _glassDesignSystem = GlassDesignSystem();
+    _material3DesignSystem = Material3DesignSystem();
+  }
 
   static const _springs = <String, FlawlessSpringSpec>{
     'stiff': FlawlessSpringSpec.stiff,
@@ -111,6 +125,8 @@ class _FlawlessMotionLabScreenState extends State<FlawlessMotionLabScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 16),
+                _buildLiveThemeMorphCard(context, cs, textTheme),
                 const SizedBox(height: 16),
                 FlawlessCard(
                   padding: FlawlessCardPadding.lg,
@@ -334,6 +350,147 @@ class _FlawlessMotionLabScreenState extends State<FlawlessMotionLabScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildLiveThemeMorphCard(
+    BuildContext context,
+    ColorScheme cs,
+    TextTheme textTheme,
+  ) {
+    final controller = FlawlessThemeControllerProvider.maybeOf(context);
+    final activeId =
+        controller?.designSystemId ??
+        FlawlessTheme.maybeDesignSystemOf(context)?.id ??
+        'glass';
+    final subtreeSystem = _subtreeGlass
+        ? _glassDesignSystem
+        : _material3DesignSystem;
+    final subtreeTheme = _subtreeGlass
+        ? createGlassTheme(
+            designSystem: _glassDesignSystem,
+            brightness: Theme.of(context).brightness,
+          )
+        : createMaterial3Theme(
+            designSystem: _material3DesignSystem,
+            brightness: Theme.of(context).brightness,
+          );
+
+    return FlawlessCard(
+      padding: FlawlessCardPadding.lg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'LIVE THEME MORPH (PHASE 1.2)',
+            style: textTheme.labelMedium?.copyWith(
+              letterSpacing: 0.4,
+              color: cs.onSurface.withValues(alpha: 0.55),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'App Design System',
+            style: textTheme.labelSmall?.copyWith(
+              color: cs.onSurface.withValues(alpha: 0.65),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ChoiceChip(
+                label: const Text('Glass'),
+                selected: activeId == 'glass',
+                onSelected: (_) => controller?.setDesignSystemId('glass'),
+              ),
+              ChoiceChip(
+                label: const Text('Material 3'),
+                selected: activeId == 'material3',
+                onSelected: (_) => controller?.setDesignSystemId('material3'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Isolated Subtree Morph',
+                  style: textTheme.labelSmall?.copyWith(
+                    color: cs.onSurface.withValues(alpha: 0.65),
+                  ),
+                ),
+              ),
+              FlawlessButton(
+                label: 'Morph Subtree Card',
+                variant: FlawlessButtonVariant.surface,
+                size: FlawlessButtonSize.sm,
+                radius: FlawlessButtonRadius.pill,
+                onPressed: () => setState(() => _subtreeGlass = !_subtreeGlass),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          FlawlessAnimatedTheme(
+            designSystem: subtreeSystem,
+            data: subtreeTheme,
+            spring: _activeSpring,
+            reducedMotion: _reducedMotion,
+            child: FlawlessThemeMorphTransition(
+              reducedMotion: _reducedMotion,
+              child: Builder(
+                builder: (subtreeContext) {
+                  final scs = Theme.of(subtreeContext).colorScheme;
+                  final stt = Theme.of(subtreeContext).textTheme;
+                  return FlawlessCard(
+                    padding: FlawlessCardPadding.md,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _subtreeGlass
+                                    ? 'Glass Subtree'
+                                    : 'Material 3 Subtree',
+                                style: stt.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: scs.onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                _subtreeGlass
+                                    ? 'Frosted diffusion & specular rim'
+                                    : 'Solid elevated surface tokens',
+                                style: stt.bodySmall?.copyWith(
+                                  color: scs.onSurface.withValues(alpha: 0.62),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        FlawlessButton(
+                          label: _subtreeGlass ? 'Glass' : 'M3',
+                          variant: FlawlessButtonVariant.primary,
+                          size: FlawlessButtonSize.sm,
+                          radius: FlawlessButtonRadius.pill,
+                          onPressed: () =>
+                              setState(() => _subtreeGlass = !_subtreeGlass),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

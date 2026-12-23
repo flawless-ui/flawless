@@ -78,7 +78,10 @@ class FlawlessMaterial3Button extends StatelessWidget {
       outlineBorderWidth: outlineBorderWidth,
     );
 
-    final padding = _paddingForSize(size, paddingMap);
+    final isIconOnly =
+        label.trim().isEmpty && (leadingIcon != null || trailingIcon != null);
+    final padding =
+        isIconOnly ? EdgeInsets.zero : _paddingForSize(size, paddingMap);
 
     final effectiveOnPressed = isLoading ? null : onPressed;
 
@@ -123,8 +126,14 @@ class FlawlessMaterial3Button extends StatelessWidget {
                 style: baseTextStyle.copyWith(color: foreground),
                 child: IconTheme(
                   data: IconThemeData(
-                      size: baseTextStyle.fontSize, color: foreground),
-                  child: Center(child: child),
+                    size: isIconOnly ? 20.0 : baseTextStyle.fontSize,
+                    color: foreground,
+                  ),
+                  child: Center(
+                    child: isIconOnly
+                        ? FittedBox(fit: BoxFit.scaleDown, child: child)
+                        : child,
+                  ),
                 ),
               ),
             ),

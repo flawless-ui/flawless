@@ -1,6 +1,8 @@
 /// Typed elevation and layered shadow tokens aligned with W3C DTCG.
 library;
 
+import 'token_interpolation.dart';
+
 /// Describes a single box-shadow layer independent of any UI framework.
 class FlawlessShadowLayer {
   /// Base hex color string (for example `#0F172A`).
@@ -30,6 +32,22 @@ class FlawlessShadowLayer {
     this.offsetX = 0.0,
     required this.offsetY,
   });
+
+  /// Linearly interpolates between two [FlawlessShadowLayer] instances.
+  static FlawlessShadowLayer lerp(
+    FlawlessShadowLayer a,
+    FlawlessShadowLayer b,
+    double t,
+  ) {
+    return FlawlessShadowLayer(
+      color: lerpHexColor(a.color, b.color, t),
+      opacity: lerpDoubleValue(a.opacity, b.opacity, t).clamp(0.0, 1.0),
+      blurRadius: lerpDoubleValue(a.blurRadius, b.blurRadius, t),
+      spreadRadius: lerpDoubleValue(a.spreadRadius, b.spreadRadius, t),
+      offsetX: lerpDoubleValue(a.offsetX, b.offsetX, t),
+      offsetY: lerpDoubleValue(a.offsetY, b.offsetY, t),
+    );
+  }
 
   /// Returns a copy with the specified values replaced.
   FlawlessShadowLayer copyWith({
@@ -187,6 +205,22 @@ class FlawlessElevationScale {
     ],
   );
 
+  /// Linearly interpolates between two [FlawlessElevationScale] instances.
+  static FlawlessElevationScale lerp(
+    FlawlessElevationScale a,
+    FlawlessElevationScale b,
+    double t,
+  ) {
+    return FlawlessElevationScale(
+      none: lerpShadowLayers(a.none, b.none, t),
+      xs: lerpShadowLayers(a.xs, b.xs, t),
+      sm: lerpShadowLayers(a.sm, b.sm, t),
+      md: lerpShadowLayers(a.md, b.md, t),
+      lg: lerpShadowLayers(a.lg, b.lg, t),
+      xl: lerpShadowLayers(a.xl, b.xl, t),
+    );
+  }
+
   /// Returns a copy with the specified elevation tiers replaced.
   FlawlessElevationScale copyWith({
     List<FlawlessShadowLayer>? none,
@@ -255,6 +289,41 @@ class FlawlessElevationScale {
         Object.hashAll(lg),
         Object.hashAll(xl),
       );
+}
+
+/// Linearly interpolates two lists of [FlawlessShadowLayer]s, padding the
+/// shorter list with transparent zero-blur layers matching the counterpart's
+/// color.
+List<FlawlessShadowLayer> lerpShadowLayers(
+  List<FlawlessShadowLayer> a,
+  List<FlawlessShadowLayer> b,
+  double t,
+) {
+  final maxLength = a.length > b.length ? a.length : b.length;
+  if (maxLength == 0) return const [];
+  return List<FlawlessShadowLayer>.generate(maxLength, (i) {
+    final layerA = i < a.length
+        ? a[i]
+        : FlawlessShadowLayer(
+            color: b[i].color,
+            opacity: 0.0,
+            blurRadius: 0.0,
+            spreadRadius: 0.0,
+            offsetX: b[i].offsetX,
+            offsetY: b[i].offsetY,
+          );
+    final layerB = i < b.length
+        ? b[i]
+        : FlawlessShadowLayer(
+            color: a[i].color,
+            opacity: 0.0,
+            blurRadius: 0.0,
+            spreadRadius: 0.0,
+            offsetX: a[i].offsetX,
+            offsetY: a[i].offsetY,
+          );
+    return FlawlessShadowLayer.lerp(layerA, layerB, t);
+  });
 }
 
 bool _listEquals<T>(List<T> a, List<T> b) {
