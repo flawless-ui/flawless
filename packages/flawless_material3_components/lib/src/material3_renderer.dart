@@ -7,7 +7,7 @@ import '../navbars/material3_bottom_nav_bar.dart';
 
 /// Concrete [FlawlessComponentRenderer] mapping Flawless UI facades to the
 /// Material 3 component implementations.
-class Material3ComponentRenderer implements FlawlessComponentRenderer {
+class Material3ComponentRenderer extends FlawlessComponentRenderer {
   /// Creates a Material 3 component renderer.
   const Material3ComponentRenderer();
 

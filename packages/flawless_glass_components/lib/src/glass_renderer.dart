@@ -7,7 +7,7 @@ import 'glass_card.dart';
 
 /// Concrete [FlawlessComponentRenderer] mapping Flawless UI facades to the
 /// Glassmorphism component implementations.
-class GlassComponentRenderer implements FlawlessComponentRenderer {
+class GlassComponentRenderer extends FlawlessComponentRenderer {
   /// Creates a Glass component renderer.
   const GlassComponentRenderer();
 

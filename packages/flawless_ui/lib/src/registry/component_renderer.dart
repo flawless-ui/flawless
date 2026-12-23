@@ -1,16 +1,24 @@
 import 'package:flutter/widgets.dart';
 
 import 'component_props.dart';
+import 'default_renderer.dart';
 
-/// Adapter contract implemented by concrete Flawless design-system packs.
+/// Adapter contract extended by concrete Flawless design-system packs.
 ///
 /// Register an implementation with [FlawlessRendererRegistry] so headless
-/// facade widgets in `flawless_ui` (`FlawlessButton`, `FlawlessCard`,
-/// `FlawlessBottomNavBar`) dispatch dynamically without coupling `flawless_ui`
-/// to any concrete theme or component package.
+/// facade widgets in `flawless_ui` dispatch dynamically without coupling
+/// `flawless_ui` to any concrete theme or component package.
+///
+/// Extend this class rather than implementing it so new component builders
+/// automatically inherit token-driven [FlawlessDefaultRenderer] fallbacks.
 abstract class FlawlessComponentRenderer {
+  /// Base constructor enabling `const` renderer subclasses.
+  const FlawlessComponentRenderer();
+
+  static const FlawlessDefaultRenderer _fallback = FlawlessDefaultRenderer();
+
   /// Stable identifier matching `FlawlessDesignSystem.id`
-  /// (for example `'material3'`, `'glass'`, or a custom brand identifier).
+  /// (for example `'material3'`, `'glass'`, `'neumorphic'`, or a custom id).
   String get designSystemId;
 
   /// Builds a button widget for the given [props].
@@ -24,4 +32,39 @@ abstract class FlawlessComponentRenderer {
     BuildContext context,
     FlawlessBottomNavBarProps props,
   );
+
+  /// Builds a text-field widget for the given [props].
+  Widget buildTextField(BuildContext context, FlawlessTextFieldProps props) {
+    return _fallback.buildTextField(context, props);
+  }
+
+  /// Builds a switch widget for the given [props].
+  Widget buildSwitch(BuildContext context, FlawlessSwitchProps props) {
+    return _fallback.buildSwitch(context, props);
+  }
+
+  /// Builds a checkbox widget for the given [props].
+  Widget buildCheckbox(BuildContext context, FlawlessCheckboxProps props) {
+    return _fallback.buildCheckbox(context, props);
+  }
+
+  /// Builds a chip widget for the given [props].
+  Widget buildChip(BuildContext context, FlawlessChipProps props) {
+    return _fallback.buildChip(context, props);
+  }
+
+  /// Builds a search-bar widget for the given [props].
+  Widget buildSearchBar(BuildContext context, FlawlessSearchBarProps props) {
+    return _fallback.buildSearchBar(context, props);
+  }
+
+  /// Builds a segmented tabs widget for the given [props].
+  Widget buildTabs(BuildContext context, FlawlessTabsProps props) {
+    return _fallback.buildTabs(context, props);
+  }
+
+  /// Builds a progress or skeleton indicator widget for the given [props].
+  Widget buildProgress(BuildContext context, FlawlessProgressProps props) {
+    return _fallback.buildProgress(context, props);
+  }
 }

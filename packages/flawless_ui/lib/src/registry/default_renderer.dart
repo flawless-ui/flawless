@@ -2,6 +2,7 @@ import 'package:flawless_core/flawless_core.dart';
 import 'package:flawless_theme/flawless_theme.dart';
 import 'package:flutter/material.dart';
 
+import '../components/batch1_widgets.dart';
 import 'component_props.dart';
 import 'component_renderer.dart';
 
@@ -215,5 +216,40 @@ class FlawlessDefaultRenderer implements FlawlessComponentRenderer {
     if (normalized.length == 6) normalized = 'FF$normalized';
     final parsed = int.tryParse(normalized, radix: 16);
     return parsed != null ? Color(parsed) : fallback;
+  }
+
+  @override
+  Widget buildTextField(BuildContext context, FlawlessTextFieldProps props) {
+    return FlawlessDefaultTextField(props: props);
+  }
+
+  @override
+  Widget buildSwitch(BuildContext context, FlawlessSwitchProps props) {
+    return FlawlessDefaultSwitch(props: props);
+  }
+
+  @override
+  Widget buildCheckbox(BuildContext context, FlawlessCheckboxProps props) {
+    return FlawlessDefaultCheckbox(props: props);
+  }
+
+  @override
+  Widget buildChip(BuildContext context, FlawlessChipProps props) {
+    return FlawlessDefaultChip(props: props);
+  }
+
+  @override
+  Widget buildSearchBar(BuildContext context, FlawlessSearchBarProps props) {
+    return FlawlessDefaultSearchBar(props: props);
+  }
+
+  @override
+  Widget buildTabs(BuildContext context, FlawlessTabsProps props) {
+    return FlawlessDefaultTabs(props: props);
+  }
+
+  @override
+  Widget buildProgress(BuildContext context, FlawlessProgressProps props) {
+    return FlawlessDefaultProgress(props: props);
   }
 }
