@@ -1,0 +1,24 @@
+name: flawless_motion_example
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flawless_core:
+    path: ../../flawless_core
+  flawless_theme:
+    path: ../../flawless_theme
+  flawless_motion:
+    path: ..
+
+dependency_overrides:
+  flawless_core:
+    path: ../../flawless_core
+  flawless_theme:
+    path: ../../flawless_theme
+
+flutter:
+  uses-material-design: true

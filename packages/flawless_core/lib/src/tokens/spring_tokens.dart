@@ -22,39 +22,39 @@ class FlawlessSpringSpec {
     required this.damping,
   });
 
-  /// Balanced general-purpose spring.
+  /// Balanced general-purpose spring (ζ ≈ 0.94, ~380ms settle).
   static const FlawlessSpringSpec standard = FlawlessSpringSpec(
     mass: 1.0,
-    stiffness: 320.0,
-    damping: 26.0,
+    stiffness: 220.0,
+    damping: 28.0,
   );
 
-  /// Crisp, low-overshoot spring for responsive UI controls.
+  /// Crisp, lightly underdamped spring for responsive UI controls (ζ ≈ 0.75, ~190ms settle).
   static const FlawlessSpringSpec snappy = FlawlessSpringSpec(
     mass: 1.0,
-    stiffness: 480.0,
-    damping: 32.0,
+    stiffness: 520.0,
+    damping: 34.0,
   );
 
-  /// Smooth, calm spring for large surfaces and modal transitions.
+  /// Smooth, unhurried spring for large surfaces and modal transitions (ζ ≈ 0.93, ~680ms settle).
   static const FlawlessSpringSpec gentle = FlawlessSpringSpec(
     mass: 1.0,
-    stiffness: 200.0,
-    damping: 24.0,
+    stiffness: 65.0,
+    damping: 15.0,
   );
 
-  /// Expressive spring with noticeable tactile bounce.
+  /// Expressive spring with noticeable tactile bounce (ζ ≈ 0.41).
   static const FlawlessSpringSpec bouncy = FlawlessSpringSpec(
     mass: 1.0,
-    stiffness: 360.0,
-    damping: 18.0,
+    stiffness: 340.0,
+    damping: 15.0,
   );
 
-  /// High-stiffness spring for precise, minimal-overshoot settling.
+  /// High-stiffness critically damped spring for instant, zero-overshoot micro-snaps (ζ ≈ 1.00, ~105ms to 90%).
   static const FlawlessSpringSpec stiff = FlawlessSpringSpec(
     mass: 1.0,
-    stiffness: 600.0,
-    damping: 38.0,
+    stiffness: 1400.0,
+    damping: 75.0,
   );
 
   /// Returns a copy with the specified values replaced.

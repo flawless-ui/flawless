@@ -1,6 +1,8 @@
 import 'package:flawless_ui/flawless_ui.dart';
 import 'package:flutter/material.dart';
 
+import 'flawless_motion_lab_screen.dart';
+
 /// Showcase screen demonstrating the Glass design system fintech wallet card.
 class FlawlessCowScreen extends StatefulWidget {
   /// Creates the C.O.W. showcase screen.
@@ -168,7 +170,13 @@ class _FlawlessCowScreenState extends State<FlawlessCowScreen> {
                         size: FlawlessButtonSize.sm,
                         radius: FlawlessButtonRadius.pill,
                         trailingIcon: const Icon(Icons.chevron_right),
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const FlawlessMotionLabScreen(),
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ),
