@@ -443,6 +443,9 @@ class Material3BadgeComponentProperties implements FlawlessComponentProperties {
 /// properties.
 class Material3DesignSystem implements FlawlessDesignSystem {
   @override
+  String get id => 'material3';
+
+  @override
   FlawlessColorScheme get colorScheme => Material3ColorScheme();
   @override
   FlawlessTypography get typography => Material3Typography();
@@ -472,6 +475,30 @@ class Material3DesignSystem implements FlawlessDesignSystem {
   FlawlessSpacing get spacing => _Material3Spacing();
   @override
   FlawlessMotion get motion => _Material3Motion();
+  @override
+  FlawlessDesignTokens get tokens => const FlawlessDesignTokens(
+        radius: FlawlessRadiusScale.standard,
+        opacity: FlawlessOpacityScale.standard,
+        elevation: FlawlessElevationScale.standard,
+        surface: FlawlessSurfaceTokens.solid,
+        motion: FlawlessMotionTokens(
+          fast: Duration(milliseconds: 180),
+          normal: Duration(milliseconds: 320),
+          slow: Duration(milliseconds: 480),
+          easingStandard: 'spring',
+          easingDecelerate: 'emphasized_decelerate',
+          easingAccelerate: 'emphasized_accelerate',
+          springStandard: FlawlessSpringSpec.standard,
+          springSnappy: FlawlessSpringSpec.snappy,
+          springGentle: FlawlessSpringSpec.gentle,
+          springBouncy: FlawlessSpringSpec.bouncy,
+          pressScale: 0.98,
+          pressDuration: Duration(milliseconds: 100),
+          releaseDuration: Duration(milliseconds: 180),
+        ),
+        breakpoints: FlawlessBreakpointScale.standard,
+        density: FlawlessDensity.comfortable,
+      );
 }
 
 class _Material3Spacing implements FlawlessSpacing {

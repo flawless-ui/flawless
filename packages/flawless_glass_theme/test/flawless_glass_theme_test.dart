@@ -1,3 +1,4 @@
+import 'package:flawless_core/flawless_core.dart';
 import 'package:flawless_glass_theme/flawless_glass_theme.dart';
 import 'package:flawless_theme/flawless_theme.dart';
 import 'package:flutter/material.dart';
@@ -57,5 +58,17 @@ void main() {
     expect(props['variantContactShadowOpacity'], isA<Map<String, dynamic>>());
     expect(props['iconOnlyPadding'], isA<Map<String, dynamic>>());
     expect(props['iconOnlySize'], isA<Map<String, dynamic>>());
+  });
+
+  test('GlassDesignSystem exposes stable id and serializable frosted tokens',
+      () {
+    final ds = GlassDesignSystem();
+
+    expect(ds.id, 'glass');
+    expect(ds.tokens.surface.treatment, FlawlessSurfaceTreatment.frosted);
+    expect(
+      FlawlessDesignTokens.fromJson(ds.tokens.toJson()),
+      equals(ds.tokens),
+    );
   });
 }

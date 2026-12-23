@@ -323,6 +323,9 @@ class GlassBottomNavComponentProperties implements FlawlessComponentProperties {
 /// properties.
 class GlassDesignSystem implements FlawlessDesignSystem {
   @override
+  String get id => 'glass';
+
+  @override
   FlawlessColorScheme get colorScheme => GlassColorScheme();
 
   @override
@@ -340,6 +343,40 @@ class GlassDesignSystem implements FlawlessDesignSystem {
 
   @override
   FlawlessMotion get motion => _GlassMotion();
+
+  @override
+  FlawlessDesignTokens get tokens => const FlawlessDesignTokens(
+        radius: FlawlessRadiusScale(
+          none: 0,
+          xs: 6,
+          sm: 14,
+          md: 18,
+          lg: 24,
+          xl: 28,
+          xxl: 32,
+          full: 999,
+        ),
+        opacity: FlawlessOpacityScale.standard,
+        elevation: FlawlessElevationScale.standard,
+        surface: FlawlessSurfaceTokens.frosted,
+        motion: FlawlessMotionTokens(
+          fast: Duration(milliseconds: 160),
+          normal: Duration(milliseconds: 280),
+          slow: Duration(milliseconds: 420),
+          easingStandard: 'glass_standard',
+          easingDecelerate: 'glass_decelerate',
+          easingAccelerate: 'glass_accelerate',
+          springStandard: FlawlessSpringSpec.standard,
+          springSnappy: FlawlessSpringSpec.snappy,
+          springGentle: FlawlessSpringSpec.gentle,
+          springBouncy: FlawlessSpringSpec.bouncy,
+          pressScale: 0.965,
+          pressDuration: Duration(milliseconds: 110),
+          releaseDuration: Duration(milliseconds: 240),
+        ),
+        breakpoints: FlawlessBreakpointScale.standard,
+        density: FlawlessDensity.comfortable,
+      );
 }
 
 class _GlassSpacing implements FlawlessSpacing {

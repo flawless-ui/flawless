@@ -1,3 +1,4 @@
+import 'package:flawless_core/flawless_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flawless_material3_theme/flawless_material3_theme.dart';
 import 'package:flawless_theme/flawless_theme.dart';
@@ -15,6 +16,18 @@ void main() {
           designSystem
               .componentProperties['button']?.properties['borderRadius'],
           12.0);
+    });
+
+    test('exposes stable id and serializable solid tokens', () {
+      expect(designSystem.id, 'material3');
+      expect(
+        designSystem.tokens.surface.treatment,
+        FlawlessSurfaceTreatment.solid,
+      );
+      expect(
+        FlawlessDesignTokens.fromJson(designSystem.tokens.toJson()),
+        equals(designSystem.tokens),
+      );
     });
   });
 

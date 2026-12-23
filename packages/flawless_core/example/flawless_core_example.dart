@@ -66,6 +66,8 @@ class ExampleComponentProperties implements FlawlessComponentProperties {
 
 class ExampleDesignSystem implements FlawlessDesignSystem {
   @override
+  String get id => 'example';
+  @override
   FlawlessColorScheme get colorScheme => ExampleColorScheme();
   @override
   FlawlessTypography get typography => ExampleTypography();
@@ -78,6 +80,8 @@ class ExampleDesignSystem implements FlawlessDesignSystem {
   FlawlessSpacing get spacing => _ExampleSpacing();
   @override
   FlawlessMotion get motion => _ExampleMotion();
+  @override
+  FlawlessDesignTokens get tokens => FlawlessDesignTokens.standard;
 }
 
 class _ExampleSpacing implements FlawlessSpacing {
