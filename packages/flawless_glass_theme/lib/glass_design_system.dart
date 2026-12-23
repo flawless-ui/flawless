@@ -319,9 +319,32 @@ class GlassBottomNavComponentProperties implements FlawlessComponentProperties {
 
 /// Glass (glassmorphism) design system implementation for Flawless.
 ///
-/// This provides defaults for color, typography, spacing, motion, and component
-/// properties.
+/// Supports three built-in optical surface treatments:
+/// - [GlassDesignSystem.frosted] (default milky diffusion)
+/// - [GlassDesignSystem.translucent] (lightweight airy glass)
+/// - [GlassDesignSystem.liquid] (high-refraction deep blur & luminous rim)
 class GlassDesignSystem implements FlawlessDesignSystem {
+  /// Active optical surface treatment for this design system instance.
+  final FlawlessSurfaceTreatment surfaceTreatment;
+
+  /// Creates a Glass design system using [surfaceTreatment] (defaults to
+  /// [FlawlessSurfaceTreatment.frosted]).
+  const GlassDesignSystem({
+    this.surfaceTreatment = FlawlessSurfaceTreatment.frosted,
+  });
+
+  /// Frosted glass preset with milky luminance headroom and soft elevation.
+  const GlassDesignSystem.frosted()
+      : surfaceTreatment = FlawlessSurfaceTreatment.frosted;
+
+  /// Lightweight translucent glass preset with restrained diffusion.
+  const GlassDesignSystem.translucent()
+      : surfaceTreatment = FlawlessSurfaceTreatment.translucent;
+
+  /// High-clarity refractive liquid glass preset with luminous bevel rim.
+  const GlassDesignSystem.liquid()
+      : surfaceTreatment = FlawlessSurfaceTreatment.liquid;
+
   @override
   String get id => 'glass';
 
@@ -345,8 +368,8 @@ class GlassDesignSystem implements FlawlessDesignSystem {
   FlawlessMotion get motion => _GlassMotion();
 
   @override
-  FlawlessDesignTokens get tokens => const FlawlessDesignTokens(
-        radius: FlawlessRadiusScale(
+  FlawlessDesignTokens get tokens => FlawlessDesignTokens(
+        radius: const FlawlessRadiusScale(
           none: 0,
           xs: 6,
           sm: 14,
@@ -358,8 +381,72 @@ class GlassDesignSystem implements FlawlessDesignSystem {
         ),
         opacity: FlawlessOpacityScale.standard,
         elevation: FlawlessElevationScale.standard,
-        surface: FlawlessSurfaceTokens.frosted,
-        motion: FlawlessMotionTokens(
+        surface: switch (surfaceTreatment) {
+          FlawlessSurfaceTreatment.translucent => const FlawlessSurfaceTokens(
+              treatment: FlawlessSurfaceTreatment.translucent,
+              fillColor: '#FFFFFF',
+              fillTopOpacity: 0.36,
+              fillBottomOpacity: 0.24,
+              blurSigma: 10.0,
+              innerGlowOpacity: 0.10,
+              specularRim: FlawlessSpecularRimTokens(
+                topColor: '#FFFFFF',
+                topOpacity: 0.85,
+                bottomColor: '#FFFFFF',
+                bottomOpacity: 0.38,
+                width: 1.2,
+                midOpacityFactor: 0.65,
+                outerEdgeOpacity: 0.035,
+              ),
+              shadows: [
+                FlawlessShadowLayer(
+                  color: '#0F172A',
+                  opacity: 0.045,
+                  blurRadius: 16,
+                  offsetY: 6,
+                ),
+                FlawlessShadowLayer(
+                  color: '#0F172A',
+                  opacity: 0.02,
+                  blurRadius: 6,
+                  offsetY: 2,
+                ),
+              ],
+            ),
+          FlawlessSurfaceTreatment.liquid => const FlawlessSurfaceTokens(
+              treatment: FlawlessSurfaceTreatment.liquid,
+              fillColor: '#FFFFFF',
+              fillTopOpacity: 0.48,
+              fillBottomOpacity: 0.28,
+              blurSigma: 28.0,
+              innerGlowOpacity: 0.28,
+              specularRim: FlawlessSpecularRimTokens(
+                topColor: '#FFFFFF',
+                topOpacity: 1.0,
+                bottomColor: '#FFFFFF',
+                bottomOpacity: 0.68,
+                width: 2.1,
+                midOpacityFactor: 0.78,
+                outerEdgeOpacity: 0.055,
+              ),
+              shadows: [
+                FlawlessShadowLayer(
+                  color: '#0F172A',
+                  opacity: 0.08,
+                  blurRadius: 42,
+                  offsetY: 18,
+                ),
+                FlawlessShadowLayer(
+                  color: '#0F172A',
+                  opacity: 0.04,
+                  blurRadius: 12,
+                  offsetY: 4,
+                ),
+              ],
+            ),
+          _ => FlawlessSurfaceTokens.frosted,
+        },
+        motion: const FlawlessMotionTokens(
           fast: Duration(milliseconds: 160),
           normal: Duration(milliseconds: 280),
           slow: Duration(milliseconds: 420),

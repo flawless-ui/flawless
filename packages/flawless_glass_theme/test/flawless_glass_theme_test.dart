@@ -71,4 +71,26 @@ void main() {
       equals(ds.tokens),
     );
   });
+
+  test('GlassDesignSystem supports frosted, translucent, and liquid presets',
+      () {
+    const frosted = GlassDesignSystem.frosted();
+    const translucent = GlassDesignSystem.translucent();
+    const liquid = GlassDesignSystem.liquid();
+
+    expect(frosted.tokens.surface.treatment, FlawlessSurfaceTreatment.frosted);
+    expect(
+      translucent.tokens.surface.treatment,
+      FlawlessSurfaceTreatment.translucent,
+    );
+    expect(liquid.tokens.surface.treatment, FlawlessSurfaceTreatment.liquid);
+    expect(
+      translucent.tokens.surface.blurSigma,
+      lessThan(frosted.tokens.surface.blurSigma),
+    );
+    expect(
+      frosted.tokens.surface.blurSigma,
+      lessThan(liquid.tokens.surface.blurSigma),
+    );
+  });
 }
