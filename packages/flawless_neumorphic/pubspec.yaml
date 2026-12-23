@@ -1,0 +1,33 @@
+name: flawless_neumorphic
+description: Neumorphic (Soft UI) design system and pluggable component renderer pack for Flawless UI with paired highlight/shade elevation and tactile spring physics.
+version: 0.1.0-alpha.7
+homepage: https://flawless.codelabmw.dev
+repository: https://github.com/flawless-ui/flawless
+issue_tracker: https://github.com/flawless-ui/flawless/issues
+
+topics:
+  - flutter
+  - ui
+  - neumorphism
+  - design-system
+  - theming
+
+resolution: workspace
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flawless_core: ^0.1.0-alpha.7
+  flawless_theme: ^0.1.0-alpha.7
+  flawless_ui: ^0.1.0-alpha.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
