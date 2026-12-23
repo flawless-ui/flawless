@@ -1,6 +1,8 @@
 /// Typed corner-radius design tokens aligned with W3C DTCG conventions.
 library;
 
+import 'token_interpolation.dart';
+
 /// Semantic corner-radius scale in logical pixels.
 class FlawlessRadiusScale {
   /// Zero rounding (sharp corners).
@@ -50,6 +52,24 @@ class FlawlessRadiusScale {
     xxl: 32,
     full: 999,
   );
+
+  /// Linearly interpolates between two [FlawlessRadiusScale] instances.
+  static FlawlessRadiusScale lerp(
+    FlawlessRadiusScale a,
+    FlawlessRadiusScale b,
+    double t,
+  ) {
+    return FlawlessRadiusScale(
+      none: lerpDoubleValue(a.none, b.none, t),
+      xs: lerpDoubleValue(a.xs, b.xs, t),
+      sm: lerpDoubleValue(a.sm, b.sm, t),
+      md: lerpDoubleValue(a.md, b.md, t),
+      lg: lerpDoubleValue(a.lg, b.lg, t),
+      xl: lerpDoubleValue(a.xl, b.xl, t),
+      xxl: lerpDoubleValue(a.xxl, b.xxl, t),
+      full: lerpDoubleValue(a.full, b.full, t),
+    );
+  }
 
   /// Returns a copy with the specified values replaced.
   FlawlessRadiusScale copyWith({

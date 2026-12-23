@@ -301,4 +301,89 @@ void main() {
       );
     });
   });
+
+  group('Pure-Dart token interpolation (lerp)', () {
+    test('FlawlessDesignTokens.lerp returns endpoints at t=0 and t=1', () {
+      const a = FlawlessDesignTokens.standard;
+      final b = a.copyWith(
+        radius: a.radius.copyWith(md: 24, lg: 36),
+        opacity: a.opacity.copyWith(frosted: 0.9),
+        surface: FlawlessSurfaceTokens.frosted,
+        density: FlawlessDensity.compact,
+      );
+
+      expect(FlawlessDesignTokens.lerp(a, b, 0.0), equals(a));
+      expect(FlawlessDesignTokens.lerp(a, b, 1.0), equals(b));
+    });
+
+    test('FlawlessDesignTokens.lerp smoothly interpolates midpoint values', () {
+      const a = FlawlessDesignTokens(
+        radius: FlawlessRadiusScale.standard,
+        opacity: FlawlessOpacityScale.standard,
+        elevation: FlawlessElevationScale.standard,
+        surface: FlawlessSurfaceTokens.solid,
+        motion: FlawlessMotionTokens.standard,
+        breakpoints: FlawlessBreakpointScale.standard,
+        density: FlawlessDensity.comfortable,
+      );
+      final b = a.copyWith(
+        radius: a.radius.copyWith(md: 24),
+        surface: FlawlessSurfaceTokens.frosted,
+        density: FlawlessDensity.compact,
+      );
+
+      final mid = FlawlessDesignTokens.lerp(a, b, 0.5);
+      expect(mid.radius.md, closeTo(18.0, 0.001));
+      expect(mid.surface.blurSigma, closeTo(10.0, 0.001));
+      expect(mid.surface.fillTopOpacity, closeTo(0.79, 0.001));
+      expect(mid.surface.treatment, FlawlessSurfaceTreatment.frosted);
+      expect(mid.density, FlawlessDensity.compact);
+      expect(mid.surface.shadows.length, 2);
+      // Mismatched shadow list length pads the shorter solid list cleanly.
+      expect(mid.surface.shadows[1].opacity, closeTo(0.011, 0.001));
+      expect(mid.surface.border, isNotNull);
+      expect(mid.surface.specularRim, isNotNull);
+      expect(mid.surface.border!.opacity, closeTo(0.5, 0.001));
+      expect(mid.surface.specularRim!.topOpacity, closeTo(0.5, 0.001));
+
+      final early = FlawlessDesignTokens.lerp(a, b, 0.25);
+      expect(early.surface.treatment, FlawlessSurfaceTreatment.solid);
+      expect(early.density, FlawlessDensity.comfortable);
+    });
+
+    test('lerpShadowLayers handles mismatched lengths and hex color blending',
+        () {
+      const single = [
+        FlawlessShadowLayer(
+          color: '#000000',
+          opacity: 1.0,
+          blurRadius: 10.0,
+          offsetY: 4.0,
+        ),
+      ];
+      const pair = [
+        FlawlessShadowLayer(
+          color: '#FFFFFF',
+          opacity: 0.5,
+          blurRadius: 20.0,
+          offsetY: 8.0,
+        ),
+        FlawlessShadowLayer(
+          color: '#FF0000',
+          opacity: 0.4,
+          blurRadius: 12.0,
+          offsetY: 6.0,
+        ),
+      ];
+
+      final mid = lerpShadowLayers(single, pair, 0.5);
+      expect(mid.length, 2);
+      expect(mid[0].color, '#808080');
+      expect(mid[0].opacity, closeTo(0.75, 0.001));
+      expect(mid[0].blurRadius, closeTo(15.0, 0.001));
+      expect(mid[1].color, '#FF0000');
+      expect(mid[1].opacity, closeTo(0.2, 0.001));
+      expect(mid[1].blurRadius, closeTo(6.0, 0.001));
+    });
+  });
 }

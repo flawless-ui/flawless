@@ -1,6 +1,8 @@
 /// Typed opacity design tokens aligned with W3C DTCG conventions.
 library;
 
+import 'token_interpolation.dart';
+
 /// Semantic opacity scale normalized between `0.0` and `1.0`.
 class FlawlessOpacityScale {
   /// Opacity applied to disabled interactive controls.
@@ -40,6 +42,22 @@ class FlawlessOpacityScale {
     frosted: 0.58,
     opaque: 1.0,
   );
+
+  /// Linearly interpolates between two [FlawlessOpacityScale] instances.
+  static FlawlessOpacityScale lerp(
+    FlawlessOpacityScale a,
+    FlawlessOpacityScale b,
+    double t,
+  ) {
+    return FlawlessOpacityScale(
+      disabled: lerpDoubleValue(a.disabled, b.disabled, t),
+      subtle: lerpDoubleValue(a.subtle, b.subtle, t),
+      muted: lerpDoubleValue(a.muted, b.muted, t),
+      translucent: lerpDoubleValue(a.translucent, b.translucent, t),
+      frosted: lerpDoubleValue(a.frosted, b.frosted, t),
+      opaque: lerpDoubleValue(a.opaque, b.opaque, t),
+    );
+  }
 
   /// Returns a copy with the specified values replaced.
   FlawlessOpacityScale copyWith({

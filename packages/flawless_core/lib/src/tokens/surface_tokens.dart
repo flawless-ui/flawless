@@ -2,6 +2,7 @@
 library;
 
 import 'elevation_tokens.dart';
+import 'token_interpolation.dart';
 
 /// Material treatment applied to a UI surface.
 enum FlawlessSurfaceTreatment {
@@ -38,6 +39,19 @@ class FlawlessBorderTokens {
     required this.width,
     required this.opacity,
   });
+
+  /// Linearly interpolates between two [FlawlessBorderTokens] instances.
+  static FlawlessBorderTokens lerp(
+    FlawlessBorderTokens a,
+    FlawlessBorderTokens b,
+    double t,
+  ) {
+    return FlawlessBorderTokens(
+      color: lerpHexColor(a.color, b.color, t),
+      width: lerpDoubleValue(a.width, b.width, t),
+      opacity: lerpDoubleValue(a.opacity, b.opacity, t).clamp(0.0, 1.0),
+    );
+  }
 
   /// Returns a copy with the specified values replaced.
   FlawlessBorderTokens copyWith({
@@ -124,6 +138,33 @@ class FlawlessSpecularRimTokens {
     midOpacityFactor: 0.72,
     outerEdgeOpacity: 0.045,
   );
+
+  /// Linearly interpolates between two [FlawlessSpecularRimTokens] instances.
+  static FlawlessSpecularRimTokens lerp(
+    FlawlessSpecularRimTokens a,
+    FlawlessSpecularRimTokens b,
+    double t,
+  ) {
+    return FlawlessSpecularRimTokens(
+      topColor: lerpHexColor(a.topColor, b.topColor, t),
+      topOpacity:
+          lerpDoubleValue(a.topOpacity, b.topOpacity, t).clamp(0.0, 1.0),
+      bottomColor: lerpHexColor(a.bottomColor, b.bottomColor, t),
+      bottomOpacity:
+          lerpDoubleValue(a.bottomOpacity, b.bottomOpacity, t).clamp(0.0, 1.0),
+      width: lerpDoubleValue(a.width, b.width, t),
+      midOpacityFactor: lerpDoubleValue(
+        a.midOpacityFactor,
+        b.midOpacityFactor,
+        t,
+      ).clamp(0.0, 1.0),
+      outerEdgeOpacity: lerpDoubleValue(
+        a.outerEdgeOpacity,
+        b.outerEdgeOpacity,
+        t,
+      ).clamp(0.0, 1.0),
+    );
+  }
 
   /// Returns a copy with the specified values replaced.
   FlawlessSpecularRimTokens copyWith({
@@ -284,6 +325,72 @@ class FlawlessSurfaceTokens {
       ),
     ],
   );
+
+  /// Linearly interpolates between two [FlawlessSurfaceTokens] instances.
+  ///
+  /// Optional [border] and [specularRim] smoothly fade to/from zero opacity
+  /// when only one side defines them.
+  static FlawlessSurfaceTokens lerp(
+    FlawlessSurfaceTokens a,
+    FlawlessSurfaceTokens b,
+    double t,
+  ) {
+    if (t <= 0.0) return a;
+    if (t >= 1.0) return b;
+    final border = (a.border == null && b.border == null)
+        ? null
+        : FlawlessBorderTokens.lerp(
+            a.border ?? b.border!.copyWith(width: 0.0, opacity: 0.0),
+            b.border ?? a.border!.copyWith(width: 0.0, opacity: 0.0),
+            t,
+          );
+    final rim = (a.specularRim == null && b.specularRim == null)
+        ? null
+        : FlawlessSpecularRimTokens.lerp(
+            a.specularRim ??
+                b.specularRim!.copyWith(
+                  topOpacity: 0.0,
+                  bottomOpacity: 0.0,
+                  width: 0.0,
+                  outerEdgeOpacity: 0.0,
+                ),
+            b.specularRim ??
+                a.specularRim!.copyWith(
+                  topOpacity: 0.0,
+                  bottomOpacity: 0.0,
+                  width: 0.0,
+                  outerEdgeOpacity: 0.0,
+                ),
+            t,
+          );
+
+    return FlawlessSurfaceTokens(
+      treatment: t < 0.5 ? a.treatment : b.treatment,
+      fillColor: lerpHexColor(a.fillColor, b.fillColor, t),
+      fillTopOpacity:
+          lerpDoubleValue(a.fillTopOpacity, b.fillTopOpacity, t).clamp(
+        0.0,
+        1.0,
+      ),
+      fillBottomOpacity:
+          lerpDoubleValue(a.fillBottomOpacity, b.fillBottomOpacity, t).clamp(
+        0.0,
+        1.0,
+      ),
+      blurSigma: lerpDoubleValue(a.blurSigma, b.blurSigma, t).clamp(
+        0.0,
+        double.infinity,
+      ),
+      innerGlowOpacity:
+          lerpDoubleValue(a.innerGlowOpacity, b.innerGlowOpacity, t).clamp(
+        0.0,
+        1.0,
+      ),
+      border: border,
+      specularRim: rim,
+      shadows: lerpShadowLayers(a.shadows, b.shadows, t),
+    );
+  }
 
   /// Returns a copy with the specified values replaced.
   FlawlessSurfaceTokens copyWith({

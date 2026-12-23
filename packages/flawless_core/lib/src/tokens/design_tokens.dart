@@ -60,6 +60,31 @@ class FlawlessDesignTokens {
     density: FlawlessDensity.comfortable,
   );
 
+  /// Linearly interpolates between two [FlawlessDesignTokens] bundles.
+  ///
+  /// Continuous visual token groups (`radius`, `opacity`, `elevation`, and
+  /// `surface`) interpolate smoothly across `0.0..1.0`, while discrete groups
+  /// (`motion`, `breakpoints`, `density`, and `schemaVersion`) step at
+  /// `t < 0.5`.
+  static FlawlessDesignTokens lerp(
+    FlawlessDesignTokens a,
+    FlawlessDesignTokens b,
+    double t,
+  ) {
+    if (t <= 0.0) return a;
+    if (t >= 1.0) return b;
+    return FlawlessDesignTokens(
+      schemaVersion: t < 0.5 ? a.schemaVersion : b.schemaVersion,
+      radius: FlawlessRadiusScale.lerp(a.radius, b.radius, t),
+      opacity: FlawlessOpacityScale.lerp(a.opacity, b.opacity, t),
+      elevation: FlawlessElevationScale.lerp(a.elevation, b.elevation, t),
+      surface: FlawlessSurfaceTokens.lerp(a.surface, b.surface, t),
+      motion: t < 0.5 ? a.motion : b.motion,
+      breakpoints: t < 0.5 ? a.breakpoints : b.breakpoints,
+      density: t < 0.5 ? a.density : b.density,
+    );
+  }
+
   /// Returns a copy with the specified token groups replaced.
   FlawlessDesignTokens copyWith({
     String? schemaVersion,
