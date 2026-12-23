@@ -1,6 +1,7 @@
 import 'package:flawless_glass_components/flawless_glass_components.dart';
 import 'package:flawless_glass_components/src/specular_rim_painter.dart';
 import 'package:flawless_glass_theme/flawless_glass_theme.dart';
+import 'package:flawless_ui/flawless_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -243,5 +244,37 @@ void main() {
     final iconSize = tester.getSize(find.byIcon(Icons.notifications_rounded));
     expect(iconSize.width, greaterThanOrEqualTo(18.0));
     expect(iconSize.height, greaterThanOrEqualTo(18.0));
+  });
+
+  testWidgets('FlawlessGlass.register dispatches UI facades to Glass widgets',
+      (WidgetTester tester) async {
+    final registry = FlawlessRendererRegistry();
+    FlawlessGlass.register(registry);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: createGlassTheme(designSystem: GlassDesignSystem()),
+        home: FlawlessRendererScope(
+          registry: registry,
+          child: Scaffold(
+            body: const FlawlessCard(
+              child: FlawlessButton(label: 'Glass Facade'),
+            ),
+            bottomNavigationBar: FlawlessBottomNavBar(
+              items: const [
+                FlawlessBottomNavItem(iconCodePoint: 0xe318, label: 'Home'),
+                FlawlessBottomNavItem(iconCodePoint: 0xe491, label: 'Profile'),
+              ],
+              currentIndex: 0,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(FlawlessGlassCard), findsOneWidget);
+    expect(find.byType(FlawlessGlassButton), findsOneWidget);
+    expect(find.byType(FlawlessGlassBottomNavBar), findsOneWidget);
   });
 }

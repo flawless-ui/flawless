@@ -1,10 +1,14 @@
+import 'package:flawless_glass_components/flawless_glass_components.dart';
 import 'package:flawless_glass_theme/flawless_glass_theme.dart';
+import 'package:flawless_material3_components/flawless_material3_components.dart';
 import 'package:flawless_material3_theme/flawless_material3_theme.dart';
 import 'package:flawless_theme/flawless_theme.dart';
 import 'package:flawless_ui/flawless_ui.dart';
 import 'package:flutter/material.dart';
 
 void main() {
+  FlawlessMaterial3.register();
+  FlawlessGlass.register();
   runApp(const FlawlessUiExampleApp());
 }
 

@@ -13,18 +13,28 @@ dependencies:
     path: ../../flawless_theme
   flawless_material3_theme:
     path: ../../flawless_material3_theme
+  flawless_material3_components:
+    path: ../../flawless_material3_components
   flawless_glass_theme:
     path: ../../flawless_glass_theme
+  flawless_glass_components:
+    path: ../../flawless_glass_components
 
 dependency_overrides:
   flawless_core:
     path: ../../flawless_core
   flawless_theme:
     path: ../../flawless_theme
+  flawless_ui:
+    path: ..
   flawless_material3_theme:
     path: ../../flawless_material3_theme
+  flawless_material3_components:
+    path: ../../flawless_material3_components
   flawless_glass_theme:
     path: ../../flawless_glass_theme
+  flawless_glass_components:
+    path: ../../flawless_glass_components
 
 flutter:
   uses-material-design: true
