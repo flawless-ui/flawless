@@ -335,5 +335,167 @@ void main() {
       expect(result.source, isNot(contains("'Withdraw'")));
       expect(result.source, contains("'Send'"));
     });
+
+    test('emits safe themeScope, semantic icon, text style, and dynamic tabs',
+        () {
+      const scopedDoc = FlawlessIrDocument(
+        id: 'scoped_preview',
+        name: 'Scoped Preview',
+        designSystemId: 'material3',
+        root: FlawlessIrNode(
+          id: 'col',
+          type: FlawlessIrNodeType.column,
+          children: [
+            FlawlessIrNode(
+              id: 'glass_scope',
+              type: FlawlessIrNodeType.themeScope,
+              props: {'designSystemId': 'glass'},
+              children: [
+                FlawlessIrNode(
+                  id: 'txt',
+                  type: FlawlessIrNodeType.text,
+                  props: {'text': 'Hello', 'style': 'titleMedium'},
+                ),
+              ],
+            ),
+            FlawlessIrNode(
+              id: 'm3_scope',
+              type: FlawlessIrNodeType.themeScope,
+              props: {'designSystemId': 'material3'},
+              children: [
+                FlawlessIrNode(
+                  id: 'ico',
+                  type: FlawlessIrNodeType.icon,
+                  props: {'icon': 'flight', 'size': 24.0},
+                ),
+              ],
+            ),
+            FlawlessIrNode(
+              id: 'custom_scope',
+              type: FlawlessIrNodeType.themeScope,
+              props: {'designSystemId': 'editorial'},
+              children: [
+                FlawlessIrNode(
+                  id: 'tabs',
+                  type: FlawlessIrNodeType.tabs,
+                  props: {
+                    'tabs': ['Feed', 'Saved', 'Alerts'],
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+
+      final result = generator.generate(scopedDoc);
+      expect(result.source, isNot(contains('throw StateError')));
+      expect(result.source, contains('GlassDesignSystem()'));
+      expect(result.source, contains('Material3DesignSystem()'));
+      expect(result.source, contains('FlawlessAnimatedTheme('));
+      expect(
+        result.source,
+        contains(
+            "KeyedSubtree(\n        key: const ValueKey<String>('theme_scope_editorial')"),
+      );
+      expect(
+        result.source,
+        contains('Theme.of(context).textTheme.titleMedium'),
+      );
+      expect(result.source, contains('Icons.flight_rounded'));
+      expect(result.source, contains("Tab(text: 'Saved')"));
+      expect(
+        result.imports,
+        contains('package:flawless_glass_theme/flawless_glass_theme.dart'),
+      );
+      expect(
+        result.imports,
+        contains(
+          'package:flawless_material3_theme/flawless_material3_theme.dart',
+        ),
+      );
+    });
+  });
+
+  group('FlawlessIrValidator audit checks', () {
+    const validator = FlawlessIrValidator();
+
+    test(
+        'tracks blur depth inside glass themeScope and validates override props',
+        () {
+      const doc = FlawlessIrDocument(
+        id: 'audit_doc',
+        name: 'Audit Doc',
+        designSystemId: 'material3',
+        root: FlawlessIrNode(
+          id: 'glass_scope',
+          type: FlawlessIrNodeType.themeScope,
+          props: {'designSystemId': 'glass'},
+          children: [
+            FlawlessIrNode(
+              id: 'c1',
+              type: FlawlessIrNodeType.card,
+              children: [
+                FlawlessIrNode(
+                  id: 'c2',
+                  type: FlawlessIrNodeType.card,
+                  children: [
+                    FlawlessIrNode(
+                      id: 'c3',
+                      type: FlawlessIrNodeType.card,
+                      children: [
+                        FlawlessIrNode(
+                          id: 'cta',
+                          type: FlawlessIrNodeType.button,
+                          props: {'label': 'Go'},
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+        deviceOverrides: {
+          FlawlessDeviceFormFactor.watch: FlawlessIrDeviceOverride(
+            nodeOverrides: {
+              'cta': FlawlessIrNodeOverride(props: {'variant': 'invalid'}),
+            },
+          ),
+        },
+      );
+
+      final result = validator.validate(doc);
+      expect(
+        result.warnings.map((d) => d.code),
+        contains('GPU001_NESTED_BLUR_STACK'),
+      );
+      expect(
+        result.errors.map((d) => d.code),
+        contains('IR004_INVALID_PROP'),
+      );
+    });
+
+    test('deep-copies metadata so external mutations do not leak', () {
+      final originalMeta = <String, Object?>{
+        'nested': <String, Object?>{'tag': 'v1'},
+      };
+      final doc = FlawlessIrDocument(
+        id: 'meta_doc',
+        name: 'Meta Doc',
+        designSystemId: 'glass',
+        root: const FlawlessIrNode(id: 'r', type: FlawlessIrNodeType.center),
+        metadata: originalMeta,
+      );
+      final encoded = doc.toJson();
+      ((encoded['metadata'] as Map<String, Object?>)['nested']
+          as Map<String, Object?>)['tag'] = 'mutated';
+
+      expect(
+        ((doc.metadata['nested'] as Map<String, Object?>)['tag']),
+        'v1',
+      );
+    });
   });
 }

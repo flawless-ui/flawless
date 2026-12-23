@@ -281,12 +281,7 @@ $pad)''',
       FlawlessIrNodeType.listTile => '''ListTile(
 ${innerPad}title: Text(${_dartString(node.props['title'] as String? ?? node.label ?? 'Item')}),
 ${node.props['subtitle'] is String ? '${innerPad}subtitle: Text(${_dartString(node.props['subtitle']! as String)}),\n' : ''}$pad)''',
-      FlawlessIrNodeType.tabs => '''const TabBar(
-${innerPad}tabs: [
-$innerPad  Tab(text: 'Overview'),
-$innerPad  Tab(text: 'Activity'),
-$innerPad],
-$pad)''',
+      FlawlessIrNodeType.tabs => _emitTabs(node, indent: indent),
       FlawlessIrNodeType.searchBar =>
         'SearchBar(hintText: ${_dartString(node.props['hint'] as String? ?? 'Search')})',
       FlawlessIrNodeType.progress => 'const LinearProgressIndicator()',
@@ -294,10 +289,8 @@ $pad)''',
 ${innerPad}title: Text(${_dartString(node.props['title'] as String? ?? node.label ?? 'Dialog')}),
 ${innerPad}content: ${emitFirstChildOrBox()},
 $pad)''',
-      FlawlessIrNodeType.text =>
-        'Text(${_dartString(node.props['text'] as String? ?? node.label ?? '')})',
-      FlawlessIrNodeType.icon =>
-        'Icon(Icons.circle_outlined, size: ${(node.props['size'] as num?)?.toDouble() ?? 20.0})',
+      FlawlessIrNodeType.text => _emitText(node),
+      FlawlessIrNodeType.icon => _emitIcon(node),
       FlawlessIrNodeType.animatedNumber => _emitAnimatedNumber(
           node,
           indent: indent,
@@ -508,25 +501,122 @@ ${innerPad}children: $childrenExpr,
 $pad)''';
   }
 
+  String _emitText(FlawlessIrNode node) {
+    final text = _dartString(node.props['text'] as String? ?? node.label ?? '');
+    final rawStyle = node.props['style'];
+    if (rawStyle is String && _allowedTextStyles.contains(rawStyle)) {
+      return 'Text($text, style: Theme.of(context).textTheme.$rawStyle)';
+    }
+    return 'Text($text)';
+  }
+
+  String _emitIcon(FlawlessIrNode node) {
+    final rawIcon = node.props['icon'];
+    final iconExpr = rawIcon is String
+        ? (_semanticIconMap[rawIcon] ?? 'Icons.circle_outlined')
+        : 'Icons.circle_outlined';
+    final size = (node.props['size'] as num?)?.toDouble() ?? 20.0;
+    return 'Icon($iconExpr, size: $size)';
+  }
+
+  String _emitTabs(FlawlessIrNode node, {required int indent}) {
+    final pad = ' ' * indent;
+    final innerPad = ' ' * (indent + 2);
+    final rawTabs = node.props['tabs'];
+    final tabLabels = rawTabs is List && rawTabs.isNotEmpty
+        ? rawTabs.map((item) => item.toString()).toList()
+        : const ['Overview', 'Activity'];
+    final rendered = tabLabels
+        .map((label) => '$innerPad  Tab(text: ${_dartString(label)}),')
+        .join('\n');
+    return '''const TabBar(
+${innerPad}tabs: [
+$rendered
+$innerPad],
+$pad)''';
+  }
+
   String _emitThemeScope(
     FlawlessIrNode node, {
     required int indent,
     required Set<String> imports,
     required String childExpr,
   }) {
-    imports.add('package:flawless_theme/flawless_theme.dart');
     final pad = ' ' * indent;
     final innerPad = ' ' * (indent + 2);
-    return '''Builder(
-${innerPad}builder: (context) => FlawlessTheme(
-$innerPad  designSystem: FlawlessTheme.designSystemOf(
-$innerPad    context,
-$innerPad    fallback: throw StateError('No FlawlessTheme mounted in context.'),
-$innerPad  ),
-$innerPad  child: $childExpr,
-$innerPad),
+    final rawId = (node.props['designSystemId'] as String? ?? '').trim();
+
+    if (rawId == 'glass') {
+      imports
+        ..add('package:flawless_theme/flawless_theme.dart')
+        ..add('package:flawless_glass_theme/flawless_glass_theme.dart');
+      return '''FlawlessAnimatedTheme(
+${innerPad}designSystem: GlassDesignSystem(),
+${innerPad}child: $childExpr,
+$pad)''';
+    }
+
+    if (rawId == 'material3') {
+      imports
+        ..add('package:flawless_theme/flawless_theme.dart')
+        ..add('package:flawless_material3_theme/flawless_material3_theme.dart');
+      return '''FlawlessAnimatedTheme(
+${innerPad}designSystem: Material3DesignSystem(),
+${innerPad}child: $childExpr,
+$pad)''';
+    }
+
+    final safeId = rawId.isEmpty
+        ? 'custom'
+        : rawId.replaceAll(RegExp(r'[^a-zA-Z0-9_]'), '_');
+    return '''/* Custom designSystemId: ${_sanitizeComment(rawId.isEmpty ? 'custom' : rawId)} */ KeyedSubtree(
+${innerPad}key: const ValueKey<String>('theme_scope_$safeId'),
+${innerPad}child: $childExpr,
 $pad)''';
   }
+
+  static const Set<String> _allowedTextStyles = {
+    'displayLarge',
+    'displayMedium',
+    'displaySmall',
+    'headlineLarge',
+    'headlineMedium',
+    'headlineSmall',
+    'titleLarge',
+    'titleMedium',
+    'titleSmall',
+    'bodyLarge',
+    'bodyMedium',
+    'bodySmall',
+    'labelLarge',
+    'labelMedium',
+    'labelSmall',
+  };
+
+  static const Map<String, String> _semanticIconMap = {
+    'notifications': 'Icons.notifications_rounded',
+    'send': 'Icons.send_rounded',
+    'visibility': 'Icons.visibility_rounded',
+    'visibility_off': 'Icons.visibility_off_rounded',
+    'chevron_right': 'Icons.chevron_right_rounded',
+    'home': 'Icons.home_rounded',
+    'search': 'Icons.search_rounded',
+    'settings': 'Icons.settings_rounded',
+    'person': 'Icons.person_rounded',
+    'arrow_back': 'Icons.arrow_back_rounded',
+    'more_horiz': 'Icons.more_horiz_rounded',
+    'add': 'Icons.add_rounded',
+    'check': 'Icons.check_rounded',
+    'close': 'Icons.close_rounded',
+    'favorite': 'Icons.favorite_rounded',
+    'shopping_cart': 'Icons.shopping_cart_rounded',
+    'flight': 'Icons.flight_rounded',
+    'bolt': 'Icons.bolt_rounded',
+    'lock': 'Icons.lock_rounded',
+    'star': 'Icons.star_rounded',
+    'credit_card': 'Icons.credit_card_rounded',
+    'qr_code': 'Icons.qr_code_rounded',
+  };
 
   String _emitSpringExpr(
     FlawlessIrMotionBinding? motion,

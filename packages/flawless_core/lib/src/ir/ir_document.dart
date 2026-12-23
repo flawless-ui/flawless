@@ -125,7 +125,7 @@ class FlawlessIrDocument {
             (formFactor, override) =>
                 MapEntry(formFactor.name, override.toJson()),
           ),
-        if (metadata.isNotEmpty) 'metadata': metadata,
+        if (metadata.isNotEmpty) 'metadata': _deepCopyMetaMap(metadata),
       };
 
   /// Encodes this document as a deterministic JSON string.
@@ -164,7 +164,7 @@ class FlawlessIrDocument {
 
     final rawMetadata = json['metadata'];
     final metadata = rawMetadata is Map
-        ? rawMetadata.map((key, value) => MapEntry(key.toString(), value))
+        ? _deepCopyMetaMap(rawMetadata)
         : const <String, Object?>{};
 
     final tokensJson = json['tokens'] as Map<String, dynamic>?;
@@ -255,4 +255,20 @@ FlawlessIrNode? _applyOverrides(
     motion: nodeOverride?.motion ?? node.motion,
     children: List<FlawlessIrNode>.unmodifiable(resolvedChildren),
   );
+}
+
+Map<String, Object?> _deepCopyMetaMap(Map<Object?, Object?> input) {
+  return input.map(
+    (key, value) => MapEntry(key.toString(), _deepCopyMetaValue(value)),
+  );
+}
+
+Object? _deepCopyMetaValue(Object? value) {
+  if (value is Map) {
+    return _deepCopyMetaMap(value);
+  }
+  if (value is List) {
+    return value.map(_deepCopyMetaValue).toList();
+  }
+  return value;
 }

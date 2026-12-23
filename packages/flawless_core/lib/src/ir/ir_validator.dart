@@ -184,7 +184,7 @@ class FlawlessIrValidator {
       );
     }
 
-    final seenIds = <String>{};
+    final nodesById = <String, FlawlessIrNode>{};
     final surfaceIsBlurred = _isBlurredTreatment(
       document.tokens.surface.treatment,
     );
@@ -192,13 +192,13 @@ class FlawlessIrValidator {
     _validateNode(
       node: document.root,
       path: 'root',
-      seenIds: seenIds,
+      nodesById: nodesById,
       blurDepth: 0,
       surfaceIsBlurred: surfaceIsBlurred,
       diagnostics: diagnostics,
     );
 
-    // Validate device overrides reference known nodes and valid motion specs.
+    // Validate device overrides reference known nodes and valid props/motion.
     for (final entry in document.deviceOverrides.entries) {
       final formFactor = entry.key;
       final override = entry.value;
@@ -206,7 +206,8 @@ class FlawlessIrValidator {
         final targetId = nodeEntry.key;
         final overridePath =
             'deviceOverrides.${formFactor.name}.nodeOverrides.$targetId';
-        if (!seenIds.contains(targetId)) {
+        final targetNode = nodesById[targetId];
+        if (targetNode == null) {
           diagnostics.add(
             FlawlessIrDiagnostic(
               code: 'IR006_UNKNOWN_OVERRIDE_NODE',
@@ -216,6 +217,14 @@ class FlawlessIrValidator {
               nodeId: targetId,
               path: overridePath,
             ),
+          );
+        } else if (nodeEntry.value.props.isNotEmpty) {
+          _validateProps(
+            targetNode.copyWith(
+              props: {...targetNode.props, ...nodeEntry.value.props},
+            ),
+            overridePath,
+            diagnostics,
           );
         }
         final motion = nodeEntry.value.motion;
@@ -244,7 +253,7 @@ class FlawlessIrValidator {
   void _validateNode({
     required FlawlessIrNode node,
     required String path,
-    required Set<String> seenIds,
+    required Map<String, FlawlessIrNode> nodesById,
     required int blurDepth,
     required bool surfaceIsBlurred,
     required List<FlawlessIrDiagnostic> diagnostics,
@@ -259,7 +268,7 @@ class FlawlessIrValidator {
           path: path,
         ),
       );
-    } else if (!seenIds.add(node.id)) {
+    } else if (nodesById.containsKey(node.id)) {
       diagnostics.add(
         FlawlessIrDiagnostic(
           code: 'IR003_DUPLICATE_NODE_ID',
@@ -269,6 +278,8 @@ class FlawlessIrValidator {
           path: path,
         ),
       );
+    } else {
+      nodesById[node.id] = node;
     }
 
     _validateProps(node, path, diagnostics);
@@ -288,7 +299,8 @@ class FlawlessIrValidator {
       );
     }
 
-    final createsBlurLayer = _nodeCreatesBlurLayer(node, surfaceIsBlurred);
+    final scopedBlurred = _resolveScopedBlurState(node, surfaceIsBlurred);
+    final createsBlurLayer = _nodeCreatesBlurLayer(node, scopedBlurred);
     final nextBlurDepth = createsBlurLayer ? blurDepth + 1 : blurDepth;
     if (createsBlurLayer && nextBlurDepth > maxNestedBlurDepth) {
       diagnostics.add(
@@ -307,12 +319,20 @@ class FlawlessIrValidator {
       _validateNode(
         node: node.children[i],
         path: '$path.children[$i]',
-        seenIds: seenIds,
+        nodesById: nodesById,
         blurDepth: nextBlurDepth,
-        surfaceIsBlurred: surfaceIsBlurred,
+        surfaceIsBlurred: scopedBlurred,
         diagnostics: diagnostics,
       );
     }
+  }
+
+  bool _resolveScopedBlurState(FlawlessIrNode node, bool ambientBlurred) {
+    if (node.type != FlawlessIrNodeType.themeScope) return ambientBlurred;
+    final scopedId = node.props['designSystemId'];
+    if (scopedId == 'glass') return true;
+    if (scopedId == 'material3') return false;
+    return ambientBlurred;
   }
 
   void _validateProps(
