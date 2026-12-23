@@ -16,6 +16,12 @@ class FlawlessMcpServer {
   /// MCP protocol revision implemented by this server.
   static const String protocolVersion = '2024-11-05';
 
+  /// All MCP protocol revisions supported during `initialize` negotiation.
+  static const Set<String> supportedProtocolVersions = {
+    '2024-11-05',
+    '2025-03-26',
+  };
+
   /// Canonical MCP server identifier.
   static const String serverName = 'flawless_mcp';
 
@@ -64,7 +70,7 @@ class FlawlessMcpServer {
 
     try {
       final result = switch (method) {
-        'initialize' => _handleInitialize(),
+        'initialize' => _handleInitialize(params),
         'ping' => const <String, Object?>{},
         'tools/list' => _handleToolsList(),
         'tools/call' => _handleToolsCall(params),
@@ -128,17 +134,24 @@ class FlawlessMcpServer {
     }
   }
 
-  Map<String, Object?> _handleInitialize() => {
-        'protocolVersion': protocolVersion,
-        'capabilities': {
-          'tools': const <String, Object?>{},
-          'resources': const <String, Object?>{},
-        },
-        'serverInfo': {
-          'name': serverName,
-          'version': serverVersion,
-        },
-      };
+  Map<String, Object?> _handleInitialize(Map<String, Object?> params) {
+    final requested = params['protocolVersion'];
+    final negotiated =
+        requested is String && supportedProtocolVersions.contains(requested)
+            ? requested
+            : protocolVersion;
+    return {
+      'protocolVersion': negotiated,
+      'capabilities': {
+        'tools': const <String, Object?>{},
+        'resources': const <String, Object?>{},
+      },
+      'serverInfo': {
+        'name': serverName,
+        'version': serverVersion,
+      },
+    };
+  }
 
   Map<String, Object?> _handleToolsList() => {
         'tools': [
@@ -246,6 +259,11 @@ class FlawlessMcpServer {
                 'document': {'type': 'object'},
                 'designSystemId': {'type': 'string'},
                 'blurSigma': {'type': 'number'},
+                'fillTopOpacity': {'type': 'number'},
+                'fillBottomOpacity': {'type': 'number'},
+                'innerGlowOpacity': {'type': 'number'},
+                'radiusMd': {'type': 'number'},
+                'radiusLg': {'type': 'number'},
                 'density': {
                   'type': 'string',
                   'enum': FlawlessDensity.values.map((e) => e.name).toList(),
@@ -272,30 +290,43 @@ class FlawlessMcpServer {
         ? rawArgs.map((k, v) => MapEntry(k.toString(), v))
         : const <String, Object?>{};
 
-    final payload = switch (name) {
-      'list_components' => _toolListComponents(args),
-      'get_component_schema' => _toolGetComponentSchema(args),
-      'list_presets_by_category' => _toolListPresets(args),
-      'get_design_system' => _toolGetDesignSystem(args),
-      'list_motion_presets' => {
-          'presets': catalog.motionPresets.map((p) => p.toJson()).toList(),
-        },
-      'validate_ir' => _toolValidateIr(args),
-      'render_to_dart' => _toolRenderToDart(args),
-      'apply_theme_tokens' => _toolApplyThemeTokens(args),
-      _ => throw _McpRpcException(-32602, 'Unknown tool: $name'),
-    };
+    try {
+      final payload = switch (name) {
+        'list_components' => _toolListComponents(args),
+        'get_component_schema' => _toolGetComponentSchema(args),
+        'list_presets_by_category' => _toolListPresets(args),
+        'get_design_system' => _toolGetDesignSystem(args),
+        'list_motion_presets' => {
+            'presets': catalog.motionPresets.map((p) => p.toJson()).toList(),
+          },
+        'validate_ir' => _toolValidateIr(args),
+        'render_to_dart' => _toolRenderToDart(args),
+        'apply_theme_tokens' => _toolApplyThemeTokens(args),
+        _ => throw _McpRpcException(-32602, 'Unknown tool: $name'),
+      };
 
-    return {
-      'content': [
-        {
-          'type': 'text',
-          'text': const JsonEncoder.withIndent('  ').convert(payload),
-        },
-      ],
-      'structuredContent': payload,
-      'isError': false,
-    };
+      return {
+        'content': [
+          {
+            'type': 'text',
+            'text': const JsonEncoder.withIndent('  ').convert(payload),
+          },
+        ],
+        'structuredContent': payload,
+        'isError': false,
+      };
+    } on _McpToolException catch (error) {
+      return {
+        'content': [
+          {
+            'type': 'text',
+            'text': error.message,
+          },
+        ],
+        'structuredContent': {'error': error.message},
+        'isError': true,
+      };
+    }
   }
 
   Map<String, Object?> _toolListComponents(Map<String, Object?> args) {
@@ -317,7 +348,7 @@ class FlawlessMcpServer {
     }
     final entry = catalog.findComponent(name);
     if (entry == null) {
-      throw _McpRpcException(-32602, 'Unknown component: $name');
+      throw _McpToolException('Unknown component: $name');
     }
     return entry.toJson();
   }
@@ -354,7 +385,7 @@ class FlawlessMcpServer {
     }
     final entry = catalog.findDesignSystem(id);
     if (entry == null) {
-      throw _McpRpcException(-32602, 'Unknown design system: $id');
+      throw _McpToolException('Unknown design system: $id');
     }
     return entry.toJson();
   }
@@ -374,7 +405,7 @@ class FlawlessMcpServer {
     } else if (presetId is String && presetId.trim().isNotEmpty) {
       final preset = catalog.findPreset(presetId);
       if (preset == null) {
-        throw _McpRpcException(-32602, 'Unknown presetId: $presetId');
+        throw _McpToolException('Unknown presetId: $presetId');
       }
       document = preset;
     } else {
@@ -431,6 +462,44 @@ class FlawlessMcpServer {
     if (rawBlur is num) {
       tokens = tokens.copyWith(
         surface: tokens.surface.copyWith(blurSigma: rawBlur.toDouble()),
+      );
+    }
+
+    final rawFillTop = args['fillTopOpacity'];
+    if (rawFillTop is num) {
+      tokens = tokens.copyWith(
+        surface: tokens.surface.copyWith(
+          fillTopOpacity: rawFillTop.toDouble().clamp(0.0, 1.0),
+        ),
+      );
+    }
+
+    final rawFillBottom = args['fillBottomOpacity'];
+    if (rawFillBottom is num) {
+      tokens = tokens.copyWith(
+        surface: tokens.surface.copyWith(
+          fillBottomOpacity: rawFillBottom.toDouble().clamp(0.0, 1.0),
+        ),
+      );
+    }
+
+    final rawInnerGlow = args['innerGlowOpacity'];
+    if (rawInnerGlow is num) {
+      tokens = tokens.copyWith(
+        surface: tokens.surface.copyWith(
+          innerGlowOpacity: rawInnerGlow.toDouble().clamp(0.0, 1.0),
+        ),
+      );
+    }
+
+    final rawRadiusMd = args['radiusMd'];
+    final rawRadiusLg = args['radiusLg'];
+    if (rawRadiusMd is num || rawRadiusLg is num) {
+      tokens = tokens.copyWith(
+        radius: tokens.radius.copyWith(
+          md: rawRadiusMd is num ? rawRadiusMd.toDouble() : null,
+          lg: rawRadiusLg is num ? rawRadiusLg.toDouble() : null,
+        ),
       );
     }
 
@@ -591,4 +660,10 @@ class _McpRpcException implements Exception {
   final String message;
 
   const _McpRpcException(this.code, this.message);
+}
+
+class _McpToolException implements Exception {
+  final String message;
+
+  const _McpToolException(this.message);
 }

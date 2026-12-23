@@ -67,6 +67,72 @@ void main() {
       expect(ping!['result'], isEmpty);
     });
 
+    test('negotiates 2025-03-26 protocol version and falls back safely',
+        () async {
+      final modern = await server.handleMessage({
+        'jsonrpc': '2.0',
+        'id': 3,
+        'method': 'initialize',
+        'params': {'protocolVersion': '2025-03-26'},
+      });
+      expect(
+        (modern!['result'] as Map<String, Object?>)['protocolVersion'],
+        '2025-03-26',
+      );
+
+      final fallback = await server.handleMessage({
+        'jsonrpc': '2.0',
+        'id': 4,
+        'method': 'initialize',
+        'params': {'protocolVersion': '1999-01-01'},
+      });
+      expect(
+        (fallback!['result'] as Map<String, Object?>)['protocolVersion'],
+        '2024-11-05',
+      );
+    });
+
+    test('returns MCP isError responses for unknown domain targets', () async {
+      for (final call in [
+        ('render_to_dart', {'presetId': 'nonexistent_preset'}),
+        ('get_design_system', {'id': 'nonexistent_ds'}),
+        ('get_component_schema', {'name': 'nonexistent_widget'}),
+      ]) {
+        final response = await server.handleMessage({
+          'jsonrpc': '2.0',
+          'id': 20,
+          'method': 'tools/call',
+          'params': {'name': call.$1, 'arguments': call.$2},
+        });
+        final result = response!['result'] as Map<String, Object?>;
+        expect(result['isError'], isTrue);
+        expect(
+          (result['structuredContent'] as Map<String, Object?>)['error'],
+          isNotEmpty,
+        );
+      }
+    });
+
+    test('apply_theme_tokens patches opacity, inner glow, and corner radii',
+        () async {
+      final patched = await _callTool(server, 'apply_theme_tokens', {
+        'document': catalog.findPreset('fintech_wallet_hero')!.toJson(),
+        'fillTopOpacity': 0.44,
+        'fillBottomOpacity': 0.22,
+        'innerGlowOpacity': 0.3,
+        'radiusMd': 16,
+        'radiusLg': 26,
+      });
+      final updated = FlawlessIrDocument.fromJson(
+        patched['document'] as Map<String, dynamic>,
+      );
+      expect(updated.tokens.surface.fillTopOpacity, closeTo(0.44, 0.001));
+      expect(updated.tokens.surface.fillBottomOpacity, closeTo(0.22, 0.001));
+      expect(updated.tokens.surface.innerGlowOpacity, closeTo(0.3, 0.001));
+      expect(updated.tokens.radius.md, 16);
+      expect(updated.tokens.radius.lg, 26);
+    });
+
     test('returns standard JSON-RPC errors for unknown method and bad params',
         () async {
       final unknown = await server.handleMessage({
