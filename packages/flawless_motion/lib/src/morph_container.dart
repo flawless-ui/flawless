@@ -235,6 +235,12 @@ class _FlawlessMorphContainerState extends State<FlawlessMorphContainer>
                     : _toHeight;
             final maxW = layoutW ?? constraints.maxWidth;
             final maxH = layoutH ?? constraints.maxHeight;
+            if (!maxW.isFinite || !maxH.isFinite) {
+              return Padding(
+                padding: padding,
+                child: widget.child,
+              );
+            }
             return OverflowBox(
               alignment: widget.alignment,
               minWidth: 0,
