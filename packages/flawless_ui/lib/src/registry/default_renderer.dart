@@ -3,6 +3,7 @@ import 'package:flawless_theme/flawless_theme.dart';
 import 'package:flutter/material.dart';
 
 import '../components/batch1_widgets.dart';
+import '../components/batch2_widgets.dart';
 import 'component_props.dart';
 import 'component_renderer.dart';
 
@@ -251,5 +252,30 @@ class FlawlessDefaultRenderer implements FlawlessComponentRenderer {
   @override
   Widget buildProgress(BuildContext context, FlawlessProgressProps props) {
     return FlawlessDefaultProgress(props: props);
+  }
+
+  @override
+  Widget buildBadge(BuildContext context, FlawlessBadgeProps props) {
+    return FlawlessDefaultBadge(props: props);
+  }
+
+  @override
+  Widget buildAvatar(BuildContext context, FlawlessAvatarProps props) {
+    return FlawlessDefaultAvatar(props: props);
+  }
+
+  @override
+  Widget buildListTile(BuildContext context, FlawlessListTileProps props) {
+    return FlawlessDefaultListTile(props: props);
+  }
+
+  @override
+  Widget buildDialog(BuildContext context, FlawlessDialogProps props) {
+    return FlawlessDefaultDialog(props: props);
+  }
+
+  @override
+  Widget buildToast(BuildContext context, FlawlessToastProps props) {
+    return FlawlessDefaultToast(props: props);
   }
 }
