@@ -30,6 +30,18 @@ enum FlawlessTextFieldVariant { outlined, filled, underlined }
 
 enum FlawlessModalVariant { dialog, bottomSheet, fullScreen }
 
+/// Visual style variants for progress and loading indicators.
+enum FlawlessProgressVariant {
+  /// Horizontal bar indicator.
+  linear,
+
+  /// Circular progress or activity ring.
+  circular,
+
+  /// Animated shimmer placeholder surface.
+  skeleton,
+}
+
 enum FlawlessNavbarVariant {
   iconsOnly,
   iconWithLabel,

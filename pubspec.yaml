@@ -13,8 +13,10 @@ workspace:
   - packages/flawless_material3_theme
   - packages/flawless_mcp
   - packages/flawless_motion
+  - packages/flawless_neumorphic
   - packages/flawless_theme
   - packages/flawless_ui
+  - examples/flawless_playground
   - examples/showcase_apps/cards/liquid_fintech
   
 
@@ -33,6 +35,7 @@ melos:
         - flawless_material3_theme
         - flawless_mcp
         - flawless_motion
+        - flawless_neumorphic
         - flawless_theme
         - flawless_ui
   scripts:

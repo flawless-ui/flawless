@@ -71,4 +71,49 @@ void main() {
       equals(ds.tokens),
     );
   });
+
+  test('GlassDesignSystem supports frosted, translucent, and liquid presets',
+      () {
+    const frosted = GlassDesignSystem.frosted();
+    const translucent = GlassDesignSystem.translucent();
+    const liquid = GlassDesignSystem.liquid();
+
+    expect(frosted.tokens.surface.treatment, FlawlessSurfaceTreatment.frosted);
+    expect(
+      translucent.tokens.surface.treatment,
+      FlawlessSurfaceTreatment.translucent,
+    );
+    expect(liquid.tokens.surface.treatment, FlawlessSurfaceTreatment.liquid);
+    expect(
+      translucent.tokens.surface.blurSigma,
+      lessThan(frosted.tokens.surface.blurSigma),
+    );
+    expect(
+      frosted.tokens.surface.blurSigma,
+      lessThan(liquid.tokens.surface.blurSigma),
+    );
+  });
+
+  test('GlassDesignSystem dark mode exposes dark color and surface tokens', () {
+    const darkFrosted = GlassDesignSystem.frosted(brightness: Brightness.dark);
+    const darkLiquid = GlassDesignSystem.liquid(brightness: Brightness.dark);
+
+    expect(darkFrosted.colorScheme.background, '#0E1117');
+    expect(darkFrosted.colorScheme.surface, '#1A202C');
+    expect(darkFrosted.colorScheme.primary, '#F8FAFC');
+    expect(
+      darkFrosted.componentProperties['card']?.properties['tintColor'],
+      '#1E2534',
+    );
+    expect(darkFrosted.tokens.surface.fillColor, '#1E2534');
+    expect(darkLiquid.tokens.surface.blurSigma, 28.0);
+    expect(
+      darkLiquid.tokens.surface.specularRim!.topOpacity,
+      greaterThan(darkFrosted.tokens.surface.specularRim!.topOpacity),
+    );
+    expect(
+      FlawlessDesignTokens.fromJson(darkFrosted.tokens.toJson()),
+      equals(darkFrosted.tokens),
+    );
+  });
 }

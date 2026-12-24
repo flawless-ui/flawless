@@ -7,9 +7,17 @@
 /// visual implementation.
 library;
 
+export 'src/components/surface_chrome.dart';
 export 'src/flawless_bottom_nav_bar.dart';
 export 'src/flawless_button.dart';
 export 'src/flawless_card.dart';
+export 'src/flawless_checkbox.dart';
+export 'src/flawless_chip.dart';
+export 'src/flawless_progress.dart';
+export 'src/flawless_search_bar.dart';
+export 'src/flawless_switch.dart';
+export 'src/flawless_tabs.dart';
+export 'src/flawless_text_field.dart';
 export 'src/registry/component_props.dart';
 export 'src/registry/component_renderer.dart';
 export 'src/registry/default_renderer.dart';

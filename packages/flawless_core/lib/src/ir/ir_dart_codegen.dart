@@ -114,6 +114,8 @@ class FlawlessIrDartGenerator {
         return switch (formFactor) {
           FlawlessDeviceFormFactor.watch => _buildWatch(context),
           FlawlessDeviceFormFactor.phone => _buildPhone(context),
+          FlawlessDeviceFormFactor.foldableCompact => _buildFoldableCompact(context),
+          FlawlessDeviceFormFactor.foldableExpanded => _buildFoldableExpanded(context),
           FlawlessDeviceFormFactor.tablet => _buildTablet(context),
           FlawlessDeviceFormFactor.desktop => _buildDesktop(context),
         };
@@ -263,17 +265,10 @@ $pad)''',
           indent: indent,
           imports: imports,
         ),
-      FlawlessIrNodeType.textField => '''TextField(
-${innerPad}decoration: InputDecoration(
-$innerPad  labelText: ${_dartString(node.props['label'] as String? ?? 'Input')},
-$innerPad),
-$pad)''',
-      FlawlessIrNodeType.toggleSwitch =>
-        'Switch(value: ${node.props['value'] == true ? 'true' : 'false'}, onChanged: (_) {})',
-      FlawlessIrNodeType.checkbox =>
-        'Checkbox(value: ${node.props['value'] == true ? 'true' : 'false'}, onChanged: (_) {})',
-      FlawlessIrNodeType.chip =>
-        'Chip(label: Text(${_dartString(node.props['label'] as String? ?? 'Chip')}))',
+      FlawlessIrNodeType.textField => _emitTextField(node, imports: imports),
+      FlawlessIrNodeType.toggleSwitch => _emitSwitch(node, imports: imports),
+      FlawlessIrNodeType.checkbox => _emitCheckbox(node, imports: imports),
+      FlawlessIrNodeType.chip => _emitChip(node, imports: imports),
       FlawlessIrNodeType.badge =>
         'Badge(label: Text(${_dartString(node.props['label'] as String? ?? '1')}))',
       FlawlessIrNodeType.avatar =>
@@ -281,10 +276,10 @@ $pad)''',
       FlawlessIrNodeType.listTile => '''ListTile(
 ${innerPad}title: Text(${_dartString(node.props['title'] as String? ?? node.label ?? 'Item')}),
 ${node.props['subtitle'] is String ? '${innerPad}subtitle: Text(${_dartString(node.props['subtitle']! as String)}),\n' : ''}$pad)''',
-      FlawlessIrNodeType.tabs => _emitTabs(node, indent: indent),
-      FlawlessIrNodeType.searchBar =>
-        'SearchBar(hintText: ${_dartString(node.props['hint'] as String? ?? 'Search')})',
-      FlawlessIrNodeType.progress => 'const LinearProgressIndicator()',
+      FlawlessIrNodeType.tabs =>
+        _emitTabs(node, indent: indent, imports: imports),
+      FlawlessIrNodeType.searchBar => _emitSearchBar(node, imports: imports),
+      FlawlessIrNodeType.progress => _emitProgress(node, imports: imports),
       FlawlessIrNodeType.dialog => '''AlertDialog(
 ${innerPad}title: Text(${_dartString(node.props['title'] as String? ?? node.label ?? 'Dialog')}),
 ${innerPad}content: ${emitFirstChildOrBox()},
@@ -519,21 +514,74 @@ $pad)''';
     return 'Icon($iconExpr, size: $size)';
   }
 
-  String _emitTabs(FlawlessIrNode node, {required int indent}) {
-    final pad = ' ' * indent;
-    final innerPad = ' ' * (indent + 2);
+  String _emitTextField(FlawlessIrNode node, {required Set<String> imports}) {
+    imports.add('package:flawless_ui/flawless_ui.dart');
+    final label = _dartString(node.props['label'] as String? ?? 'Input');
+    return 'FlawlessTextField(label: $label)';
+  }
+
+  String _emitSwitch(FlawlessIrNode node, {required Set<String> imports}) {
+    imports.add('package:flawless_ui/flawless_ui.dart');
+    final val = node.props['value'] == true ? 'true' : 'false';
+    final label = node.props['label'];
+    if (label is String && label.isNotEmpty) {
+      return 'FlawlessSwitch(value: $val, label: ${_dartString(label)}, onChanged: (_) {})';
+    }
+    return 'FlawlessSwitch(value: $val, onChanged: (_) {})';
+  }
+
+  String _emitCheckbox(FlawlessIrNode node, {required Set<String> imports}) {
+    imports.add('package:flawless_ui/flawless_ui.dart');
+    final val = node.props['value'] == true ? 'true' : 'false';
+    final label = node.props['label'];
+    if (label is String && label.isNotEmpty) {
+      return 'FlawlessCheckbox(value: $val, label: ${_dartString(label)}, onChanged: (_) {})';
+    }
+    return 'FlawlessCheckbox(value: $val, onChanged: (_) {})';
+  }
+
+  String _emitChip(FlawlessIrNode node, {required Set<String> imports}) {
+    imports.add('package:flawless_ui/flawless_ui.dart');
+    final label = _dartString(node.props['label'] as String? ?? 'Chip');
+    final selected = node.props['selected'] == true ? 'true' : 'false';
+    return 'FlawlessChip(label: $label, selected: $selected, onPressed: () {})';
+  }
+
+  String _emitSearchBar(FlawlessIrNode node, {required Set<String> imports}) {
+    imports.add('package:flawless_ui/flawless_ui.dart');
+    final hint = _dartString(node.props['hint'] as String? ?? 'Search');
+    return 'FlawlessSearchBar(hintText: $hint)';
+  }
+
+  String _emitProgress(FlawlessIrNode node, {required Set<String> imports}) {
+    imports.add('package:flawless_ui/flawless_ui.dart');
+    final variant = node.props['variant'] as String?;
+    final value = node.props['value'];
+    final parts = <String>[];
+    if (variant == 'circular' || variant == 'skeleton') {
+      parts.add('variant: FlawlessProgressVariant.$variant');
+    }
+    if (value is num) {
+      parts.add('value: ${value.toDouble()}');
+    }
+    return parts.isEmpty
+        ? 'const FlawlessProgress()'
+        : 'const FlawlessProgress(${parts.join(', ')})';
+  }
+
+  String _emitTabs(
+    FlawlessIrNode node, {
+    required int indent,
+    required Set<String> imports,
+  }) {
+    imports.add('package:flawless_ui/flawless_ui.dart');
     final rawTabs = node.props['tabs'];
     final tabLabels = rawTabs is List && rawTabs.isNotEmpty
         ? rawTabs.map((item) => item.toString()).toList()
         : const ['Overview', 'Activity'];
-    final rendered = tabLabels
-        .map((label) => '$innerPad  Tab(text: ${_dartString(label)}),')
-        .join('\n');
-    return '''const TabBar(
-${innerPad}tabs: [
-$rendered
-$innerPad],
-$pad)''';
+    final listLiteral = tabLabels.map(_dartString).join(', ');
+    final selected = (node.props['selectedIndex'] as num?)?.toInt() ?? 0;
+    return 'FlawlessTabs(tabs: const [$listLiteral], selectedIndex: $selected, onChanged: (_) {})';
   }
 
   String _emitThemeScope(

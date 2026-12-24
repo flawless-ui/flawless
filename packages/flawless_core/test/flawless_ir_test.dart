@@ -403,7 +403,10 @@ void main() {
         contains('Theme.of(context).textTheme.titleMedium'),
       );
       expect(result.source, contains('Icons.flight_rounded'));
-      expect(result.source, contains("Tab(text: 'Saved')"));
+      expect(
+        result.source,
+        contains("FlawlessTabs(tabs: const ['Feed', 'Saved', 'Alerts']"),
+      );
       expect(
         result.imports,
         contains('package:flawless_glass_theme/flawless_glass_theme.dart'),

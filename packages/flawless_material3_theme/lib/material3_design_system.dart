@@ -1,6 +1,7 @@
 import 'package:flawless_core/flawless_core.dart';
+import 'package:flutter/foundation.dart';
 
-/// Concrete Material 3 implementation of FlawlessColorScheme
+/// Concrete Material 3 light implementation of [FlawlessColorScheme].
 class Material3ColorScheme implements FlawlessColorScheme {
   @override
   String get primary => '#0B0F1A';
@@ -22,6 +23,30 @@ class Material3ColorScheme implements FlawlessColorScheme {
   String get onSurface => '#1C1B1F';
   @override
   String get onError => '#FFFFFF';
+}
+
+/// Concrete Material 3 dark implementation of [FlawlessColorScheme].
+class Material3DarkColorScheme implements FlawlessColorScheme {
+  @override
+  String get primary => '#F1F5F9';
+  @override
+  String get secondary => '#94A3B8';
+  @override
+  String get background => '#111318';
+  @override
+  String get surface => '#1B1F27';
+  @override
+  String get error => '#F87171';
+  @override
+  String get onPrimary => '#0F172A';
+  @override
+  String get onSecondary => '#0F172A';
+  @override
+  String get onBackground => '#EEF1F6';
+  @override
+  String get onSurface => '#EEF1F6';
+  @override
+  String get onError => '#111318';
 }
 
 /// Material 3 typography tokens for Flawless.
@@ -89,85 +114,141 @@ class Material3ComponentProperties implements FlawlessComponentProperties {
 /// Component properties for the Material 3 button implementation.
 class Material3ButtonComponentProperties
     implements FlawlessComponentProperties {
+  /// Brightness mode used to resolve variant colors.
+  final Brightness brightness;
+
+  /// Creates Material 3 button component properties.
+  Material3ButtonComponentProperties({this.brightness = Brightness.light});
+
   @override
-  Map<String, dynamic> get properties => {
-        'borderRadius': 12.0,
-        'radii': {
-          'none': 0.0,
-          'sm': 10.0,
-          'md': 12.0,
-          'lg': 16.0,
-          'pill': 999.0,
-        },
-        'disabledOpacity': 0.6,
-        'outlineBorderWidth': 1.0,
-        'padding': {
-          'sm': {'h': 12.0, 'v': 8.0},
-          'md': {'h': 16.0, 'v': 10.0},
-          'lg': {'h': 20.0, 'v': 12.0},
-        },
-        'iconGap': 8.0,
-        'loaderStrokeWidth': 2.0,
-        'colors': {
-          'primary': {
-            'background': '#000000',
-            'foreground': '#FFFFFF',
-            'border': '#000000',
-          },
-          'secondary': {
-            'background': '#6B7280',
-            'foreground': '#FFFFFF',
-            'border': '#6B7280',
-          },
-          'surface': {
-            'background': '#FFFFFF',
-            'foreground': '#000000',
-            'border': '#E5E7EB',
-          },
-          'outline': {
-            'background': 'transparent',
-            'foreground': '#000000',
-            'border': '#000000',
-          },
-          'ghost': {
-            'background': 'transparent',
-            'foreground': '#0B0F1A',
-            'border': 'transparent',
-          },
-          'destructive': {
-            'background': '#B3261E',
-            'foreground': '#FFFFFF',
-            'border': '#B3261E',
-          },
-          'inverse': {
-            'background': '#0B0F1A',
-            'foreground': '#FFFFFF',
-            'border': '#0B0F1A',
-          },
-        },
-      };
+  Map<String, dynamic> get properties {
+    final isDark = brightness == Brightness.dark;
+    return {
+      'borderRadius': 12.0,
+      'radii': {
+        'none': 0.0,
+        'sm': 10.0,
+        'md': 12.0,
+        'lg': 16.0,
+        'pill': 999.0,
+      },
+      'disabledOpacity': 0.6,
+      'outlineBorderWidth': 1.0,
+      'padding': {
+        'sm': {'h': 12.0, 'v': 8.0},
+        'md': {'h': 16.0, 'v': 10.0},
+        'lg': {'h': 20.0, 'v': 12.0},
+      },
+      'iconGap': 8.0,
+      'loaderStrokeWidth': 2.0,
+      'colors': isDark
+          ? {
+              'primary': {
+                'background': '#F1F5F9',
+                'foreground': '#0F172A',
+                'border': '#F1F5F9',
+              },
+              'secondary': {
+                'background': '#334155',
+                'foreground': '#F8FAFC',
+                'border': '#334155',
+              },
+              'surface': {
+                'background': '#222733',
+                'foreground': '#EEF1F6',
+                'border': '#334155',
+              },
+              'outline': {
+                'background': 'transparent',
+                'foreground': '#EEF1F6',
+                'border': '#94A3B8',
+              },
+              'ghost': {
+                'background': 'transparent',
+                'foreground': '#E2E8F0',
+                'border': 'transparent',
+              },
+              'destructive': {
+                'background': '#EF4444',
+                'foreground': '#111318',
+                'border': '#EF4444',
+              },
+              'inverse': {
+                'background': '#0F172A',
+                'foreground': '#F8FAFC',
+                'border': '#334155',
+              },
+            }
+          : {
+              'primary': {
+                'background': '#000000',
+                'foreground': '#FFFFFF',
+                'border': '#000000',
+              },
+              'secondary': {
+                'background': '#6B7280',
+                'foreground': '#FFFFFF',
+                'border': '#6B7280',
+              },
+              'surface': {
+                'background': '#FFFFFF',
+                'foreground': '#000000',
+                'border': '#E5E7EB',
+              },
+              'outline': {
+                'background': 'transparent',
+                'foreground': '#000000',
+                'border': '#000000',
+              },
+              'ghost': {
+                'background': 'transparent',
+                'foreground': '#0B0F1A',
+                'border': 'transparent',
+              },
+              'destructive': {
+                'background': '#B3261E',
+                'foreground': '#FFFFFF',
+                'border': '#B3261E',
+              },
+              'inverse': {
+                'background': '#0B0F1A',
+                'foreground': '#FFFFFF',
+                'border': '#0B0F1A',
+              },
+            },
+    };
+  }
 }
 
 /// Component properties for the Material 3 card implementation.
 class Material3CardComponentProperties implements FlawlessComponentProperties {
+  /// Brightness mode used to resolve border and shadow contrast.
+  final Brightness brightness;
+
+  /// Creates Material 3 card component properties.
+  Material3CardComponentProperties({this.brightness = Brightness.light});
+
   @override
-  Map<String, dynamic> get properties => {
-        'borderRadius': 12.0,
-        'elevation': 1.0,
-        'borderWidth': 1.0,
-        'filledSurfaceOpacity': 0.96,
-        'borderOpacityOutline': 0.12,
-        'borderOpacityFilled': 0.06,
-        'borderOpacityElevated': 0.06,
-        'shadowOpacity': 0.12,
-        'padding': {
-          'none': {'h': 0.0, 'v': 0.0},
-          'sm': {'h': 12.0, 'v': 12.0},
-          'md': {'h': 16.0, 'v': 16.0},
-          'lg': {'h': 24.0, 'v': 24.0},
-        },
-        'clipAntiAlias': true,
-      };
+  Map<String, dynamic> get properties {
+    final isDark = brightness == Brightness.dark;
+    return {
+      'borderRadius': 12.0,
+      'elevation': 1.0,
+      'borderWidth': 1.0,
+      'filledSurfaceOpacity': 0.96,
+      'borderOpacityOutline': isDark ? 0.18 : 0.12,
+      'borderOpacityFilled': isDark ? 0.12 : 0.06,
+      'borderOpacityElevated': isDark ? 0.12 : 0.06,
+      'shadowOpacity': isDark ? 0.36 : 0.12,
+      'padding': {
+        'none': {'h': 0.0, 'v': 0.0},
+        'sm': {'h': 12.0, 'v': 12.0},
+        'md': {'h': 16.0, 'v': 16.0},
+        'lg': {'h': 24.0, 'v': 24.0},
+      },
+      'clipAntiAlias': true,
+    };
+  }
 }
 
 /// Component properties for the Material 3 checkbox implementation.
@@ -298,9 +379,9 @@ class Material3BottomNavComponentProperties
         'containerPaddingH': 12.0,
         'containerPaddingV': 10.0,
         'itemRadius': 18.0,
-        'itemPaddingH': 14.0,
+        'itemPaddingH': 12.0,
         'itemPaddingV': 10.0,
-        'itemGap': 8.0,
+        'itemGap': 6.0,
       };
 }
 
@@ -440,19 +521,27 @@ class Material3BadgeComponentProperties implements FlawlessComponentProperties {
 /// Material 3 design system implementation for Flawless.
 ///
 /// This provides defaults for color, typography, spacing, motion, and component
-/// properties.
+/// properties in both [Brightness.light] and [Brightness.dark] modes.
 class Material3DesignSystem implements FlawlessDesignSystem {
+  /// Active brightness mode for this design system instance.
+  final Brightness brightness;
+
+  /// Creates a Material 3 design system for [brightness].
+  const Material3DesignSystem({this.brightness = Brightness.light});
+
   @override
   String get id => 'material3';
 
   @override
-  FlawlessColorScheme get colorScheme => Material3ColorScheme();
+  FlawlessColorScheme get colorScheme => brightness == Brightness.dark
+      ? Material3DarkColorScheme()
+      : Material3ColorScheme();
   @override
   FlawlessTypography get typography => Material3Typography();
   @override
   Map<String, FlawlessComponentProperties> get componentProperties => {
-        'button': Material3ButtonComponentProperties(),
-        'card': Material3CardComponentProperties(),
+        'button': Material3ButtonComponentProperties(brightness: brightness),
+        'card': Material3CardComponentProperties(brightness: brightness),
         'avatar': Material3AvatarComponentProperties(),
         'badge': Material3BadgeComponentProperties(),
         'checkbox': Material3CheckboxComponentProperties(),
@@ -476,12 +565,44 @@ class Material3DesignSystem implements FlawlessDesignSystem {
   @override
   FlawlessMotion get motion => _Material3Motion();
   @override
-  FlawlessDesignTokens get tokens => const FlawlessDesignTokens(
+  FlawlessDesignTokens get tokens => FlawlessDesignTokens(
         radius: FlawlessRadiusScale.standard,
         opacity: FlawlessOpacityScale.standard,
         elevation: FlawlessElevationScale.standard,
-        surface: FlawlessSurfaceTokens.solid,
-        motion: FlawlessMotionTokens(
+        surface: brightness == Brightness.dark
+            ? const FlawlessSurfaceTokens(
+                treatment: FlawlessSurfaceTreatment.solid,
+                fillColor: '#1B1F27',
+                fillTopOpacity: 1.0,
+                fillBottomOpacity: 1.0,
+                blurSigma: 0.0,
+                innerGlowOpacity: 0.0,
+                specularRim: FlawlessSpecularRimTokens(
+                  topColor: '#FFFFFF',
+                  topOpacity: 0.10,
+                  bottomColor: '#FFFFFF',
+                  bottomOpacity: 0.04,
+                  width: 1.0,
+                  midOpacityFactor: 0.5,
+                  outerEdgeOpacity: 0.08,
+                ),
+                shadows: [
+                  FlawlessShadowLayer(
+                    color: '#000000',
+                    opacity: 0.36,
+                    blurRadius: 16,
+                    offsetY: 6,
+                  ),
+                  FlawlessShadowLayer(
+                    color: '#000000',
+                    opacity: 0.22,
+                    blurRadius: 4,
+                    offsetY: 2,
+                  ),
+                ],
+              )
+            : FlawlessSurfaceTokens.solid,
+        motion: const FlawlessMotionTokens(
           fast: Duration(milliseconds: 180),
           normal: Duration(milliseconds: 320),
           slow: Duration(milliseconds: 480),

@@ -210,6 +210,114 @@ class FlawlessMcpCatalog {
           },
         ),
         FlawlessMcpComponentEntry(
+          name: 'textField',
+          group: 'ui',
+          packageName: 'flawless_ui',
+          description:
+              'Token-driven adaptive text field with error and helper captions.',
+          propSchema: {
+            'type': 'object',
+            'properties': {
+              'label': {'type': 'string'},
+              'hintText': {'type': 'string'},
+              'variant': {
+                'type': 'string',
+                'enum': ['outlined', 'filled', 'underlined'],
+              },
+              'obscureText': {'type': 'boolean'},
+            },
+          },
+        ),
+        FlawlessMcpComponentEntry(
+          name: 'toggleSwitch',
+          group: 'ui',
+          packageName: 'flawless_ui',
+          description:
+              'Spring-driven binary toggle switch respecting reduced-motion preferences.',
+          propSchema: {
+            'type': 'object',
+            'properties': {
+              'value': {'type': 'boolean'},
+              'label': {'type': 'string'},
+            },
+          },
+        ),
+        FlawlessMcpComponentEntry(
+          name: 'checkbox',
+          group: 'ui',
+          packageName: 'flawless_ui',
+          description:
+              'Spring-animated checkbox control with accessible semantics.',
+          propSchema: {
+            'type': 'object',
+            'properties': {
+              'value': {'type': 'boolean'},
+              'label': {'type': 'string'},
+            },
+          },
+        ),
+        FlawlessMcpComponentEntry(
+          name: 'chip',
+          group: 'ui',
+          packageName: 'flawless_ui',
+          description:
+              'Selectable and optional dismissible pill chip adapting to surface tokens.',
+          propSchema: {
+            'type': 'object',
+            'properties': {
+              'label': {'type': 'string'},
+              'selected': {'type': 'boolean'},
+            },
+          },
+        ),
+        FlawlessMcpComponentEntry(
+          name: 'searchBar',
+          group: 'ui',
+          packageName: 'flawless_ui',
+          description:
+              'Clearable pill search input bar adapting to active surface tokens.',
+          propSchema: {
+            'type': 'object',
+            'properties': {
+              'hint': {'type': 'string'},
+            },
+          },
+        ),
+        FlawlessMcpComponentEntry(
+          name: 'tabs',
+          group: 'ui',
+          packageName: 'flawless_ui',
+          description:
+              'Segmented pill tabs with a sliding spring active indicator.',
+          propSchema: {
+            'type': 'object',
+            'properties': {
+              'tabs': {
+                'type': 'array',
+                'items': {'type': 'string'},
+              },
+              'selectedIndex': {'type': 'integer', 'minimum': 0},
+            },
+          },
+        ),
+        FlawlessMcpComponentEntry(
+          name: 'progress',
+          group: 'ui',
+          packageName: 'flawless_ui',
+          description:
+              'Token-driven linear bar, circular ring, or shimmer skeleton indicator.',
+          propSchema: {
+            'type': 'object',
+            'properties': {
+              'value': {'type': 'number'},
+              'variant': {
+                'type': 'string',
+                'enum': ['linear', 'circular', 'skeleton'],
+              },
+            },
+          },
+        ),
+        FlawlessMcpComponentEntry(
           name: 'animatedNumber',
           group: 'motion',
           packageName: 'flawless_motion',

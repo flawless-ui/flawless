@@ -111,7 +111,7 @@ class _FakeSpacing implements FlawlessSpacing {
   double get xxl => 40;
 }
 
-class _MarkerRenderer implements FlawlessComponentRenderer {
+class _MarkerRenderer extends FlawlessComponentRenderer {
   @override
   final String designSystemId;
 
@@ -268,5 +268,113 @@ void main() {
     registry.clear();
     expect(registry.contains('alpha'), isFalse);
     expect(registry.resolve(null), isA<FlawlessDefaultRenderer>());
+  });
+
+  testWidgets('Batch 1 controls render, interact, and respect reduced motion',
+      (tester) async {
+    var switchVal = false;
+    var checkVal = false;
+    var chipSelected = false;
+    var chipDeleted = false;
+    var tabIndex = 0;
+    var query = '';
+    var textValue = '';
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: StatefulBuilder(
+            builder: (context, setState) {
+              return Scaffold(
+                body: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    FlawlessTextField(
+                      label: 'Email',
+                      hintText: 'you@example.com',
+                      onChanged: (v) => setState(() => textValue = v),
+                    ),
+                    const SizedBox(height: 12),
+                    FlawlessSwitch(
+                      value: switchVal,
+                      label: 'Notifications',
+                      onChanged: (v) => setState(() => switchVal = v),
+                    ),
+                    const SizedBox(height: 12),
+                    FlawlessCheckbox(
+                      value: checkVal,
+                      label: 'Accept terms',
+                      onChanged: (v) => setState(() => checkVal = v),
+                    ),
+                    const SizedBox(height: 12),
+                    FlawlessChip(
+                      label: 'Fintech',
+                      selected: chipSelected,
+                      onPressed: () =>
+                          setState(() => chipSelected = !chipSelected),
+                      onDeleted: () => setState(() => chipDeleted = true),
+                    ),
+                    const SizedBox(height: 12),
+                    FlawlessSearchBar(
+                      hintText: 'Search components',
+                      onChanged: (v) => setState(() => query = v),
+                    ),
+                    const SizedBox(height: 12),
+                    FlawlessTabs(
+                      tabs: const ['Overview', 'Motion', 'Code'],
+                      selectedIndex: tabIndex,
+                      onChanged: (i) => setState(() => tabIndex = i),
+                    ),
+                    const SizedBox(height: 12),
+                    const FlawlessProgress(value: 0.65),
+                    const SizedBox(height: 12),
+                    const FlawlessProgress(
+                      variant: FlawlessProgressVariant.circular,
+                      value: 0.72,
+                    ),
+                    const SizedBox(height: 12),
+                    const FlawlessProgress(
+                      variant: FlawlessProgressVariant.skeleton,
+                      width: 180,
+                      size: 16,
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.enterText(find.byType(TextField).first, 'hi@flawless.dev');
+    expect(textValue, 'hi@flawless.dev');
+
+    await tester.tap(find.text('Notifications'));
+    await tester.pump();
+    expect(switchVal, isTrue);
+
+    await tester.tap(find.text('Accept terms'));
+    await tester.pump();
+    expect(checkVal, isTrue);
+
+    await tester.tap(find.text('Fintech'));
+    await tester.pump();
+    expect(chipSelected, isTrue);
+
+    await tester.tap(find.byIcon(Icons.close_rounded).first);
+    await tester.pump();
+    expect(chipDeleted, isTrue);
+
+    await tester.enterText(find.byType(TextField).last, 'Glass');
+    await tester.pump();
+    expect(query, 'Glass');
+
+    await tester.tap(find.text('Motion'));
+    await tester.pump();
+    expect(tabIndex, 1);
+
+    expect(tester.takeException(), isNull);
   });
 }

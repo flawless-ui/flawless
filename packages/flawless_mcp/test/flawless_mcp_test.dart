@@ -181,7 +181,7 @@ void main() {
 
     test('executes discovery tools accurately', () async {
       final comps = await _callTool(server, 'list_components', {'group': 'ui'});
-      expect(comps['count'], 3);
+      expect(comps['count'], 10);
 
       final schema = await _callTool(
         server,
