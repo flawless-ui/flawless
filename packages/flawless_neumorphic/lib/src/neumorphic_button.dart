@@ -88,17 +88,42 @@ class _FlawlessNeumorphicButtonState extends State<FlawlessNeumorphicButton> {
       FlawlessButtonVariant.surface => (cs.surface, cs.onSurface),
     };
 
-    final shadows = widget.variant == FlawlessButtonVariant.ghost || _pressed
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isGhost = widget.variant == FlawlessButtonVariant.ghost;
+
+    final topHighlight = Color.lerp(bg, Colors.white, isDark ? 0.08 : 0.32)!;
+    final bottomShade = Color.lerp(bg, Colors.black, isDark ? 0.22 : 0.06)!;
+    final gradient = isGhost
+        ? null
+        : LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: _pressed
+                ? [bottomShade, topHighlight]
+                : [topHighlight, bottomShade],
+          );
+
+    final shadows = isGhost || _pressed
         ? const <BoxShadow>[]
         : [
             for (final layer in tokens.surface.shadows)
               BoxShadow(
                 color: parseFlawlessHex(layer.color, fallback: cs.shadow)
-                    .withValues(alpha: layer.opacity * 0.85),
-                blurRadius: layer.blurRadius * 0.65,
-                offset: Offset(layer.offsetX * 0.65, layer.offsetY * 0.65),
+                    .withValues(alpha: layer.opacity),
+                blurRadius: (layer.blurRadius * 0.85).clamp(8.0, 16.0),
+                offset: Offset(layer.offsetX * 0.85, layer.offsetY * 0.85),
               ),
           ];
+
+    final border = widget.variant == FlawlessButtonVariant.outline
+        ? Border.all(color: cs.onSurface.withValues(alpha: 0.2))
+        : (isGhost
+            ? null
+            : Border.all(
+                color: Color.lerp(bg, Colors.white, isDark ? 0.14 : 0.60)!
+                    .withValues(alpha: isDark ? 0.22 : 0.55),
+                width: 1.0,
+              ));
 
     final hasLabel = widget.label.trim().isNotEmpty;
     final content = widget.isLoading
@@ -163,11 +188,10 @@ class _FlawlessNeumorphicButtonState extends State<FlawlessNeumorphicButton> {
                 : const Duration(milliseconds: 140),
             padding: padding,
             decoration: BoxDecoration(
-              color: bg,
+              color: isGhost ? Colors.transparent : null,
+              gradient: gradient,
               borderRadius: borderRadius,
-              border: widget.variant == FlawlessButtonVariant.outline
-                  ? Border.all(color: cs.onSurface.withValues(alpha: 0.2))
-                  : null,
+              border: border,
               boxShadow: shadows,
             ),
             child: Center(

@@ -95,8 +95,19 @@ class FlawlessAdaptiveSurface extends StatelessWidget {
                   ),
                 ],
               )
-            : null,
-        color: isBlurred ? null : cs.surface,
+            : (isNeumorphic
+                ? LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color.lerp(
+                          cs.surface, Colors.white, isDark ? 0.045 : 0.26)!,
+                      Color.lerp(
+                          cs.surface, Colors.black, isDark ? 0.14 : 0.035)!,
+                    ],
+                  )
+                : null),
+        color: isBlurred || isNeumorphic ? null : cs.surface,
         border: Border.all(
           color: borderColor,
           width: highlighted ? 1.4 : (isBlurred ? 1.1 : 1.0),

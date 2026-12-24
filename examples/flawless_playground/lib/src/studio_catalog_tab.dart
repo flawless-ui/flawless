@@ -440,7 +440,8 @@ class _StudioCatalogTabState extends State<StudioCatalogTab> {
                           FlawlessButton(
                             label: 'Cancel',
                             size: FlawlessButtonSize.sm,
-                            variant: FlawlessButtonVariant.ghost,
+                            variant: FlawlessButtonVariant.surface,
+                            radius: FlawlessButtonRadius.pill,
                             onPressed: () => Navigator.of(context).pop(),
                           ),
                           FlawlessButton(
