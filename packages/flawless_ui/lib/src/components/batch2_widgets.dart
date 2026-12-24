@@ -360,6 +360,7 @@ class FlawlessDefaultDialog extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: isSheet ? double.infinity : 420),
         child: FlawlessAdaptiveSurface(
           borderRadius: radius,
+          isModalSurface: true,
           padding: EdgeInsets.fromLTRB(
             24,
             isSheet ? 12 : 24,
@@ -424,12 +425,21 @@ class FlawlessDefaultDialog extends StatelessWidget {
               ],
               if (props.actions.isNotEmpty) ...[
                 const SizedBox(height: 22),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: props.actions,
-                ),
+                if (props.actions.length == 2 && !isSheet)
+                  Row(
+                    children: [
+                      Expanded(child: props.actions[0]),
+                      const SizedBox(width: 10),
+                      Expanded(child: props.actions[1]),
+                    ],
+                  )
+                else
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: props.actions,
+                  ),
               ],
             ],
           ),
