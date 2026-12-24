@@ -126,6 +126,7 @@ class _FlawlessPlaygroundAppState extends State<FlawlessPlaygroundApp> {
     );
 
     final pages = [
+      OnboardingShowcaseTab(onCompleted: () => setState(() => _tabIndex = 1)),
       StudioCatalogTab(
         activeChoice: _choice,
         onChoiceChanged: _onChoiceChanged,
@@ -140,7 +141,6 @@ class _FlawlessPlaygroundAppState extends State<FlawlessPlaygroundApp> {
       ),
       const MultiDeviceIrTab(),
       const MotionLabTab(),
-      const OnboardingShowcaseTab(),
     ];
 
     return MaterialApp(
@@ -244,6 +244,10 @@ class _PlaygroundShell extends StatelessWidget {
       bottomNavigationBar: FlawlessBottomNavBar(
         items: [
           FlawlessBottomNavItem(
+            iconCodePoint: Icons.auto_awesome_rounded.codePoint,
+            label: 'Onboard',
+          ),
+          FlawlessBottomNavItem(
             iconCodePoint: Icons.widgets_rounded.codePoint,
             label: 'Blocks',
           ),
@@ -254,10 +258,6 @@ class _PlaygroundShell extends StatelessWidget {
           FlawlessBottomNavItem(
             iconCodePoint: Icons.animation_rounded.codePoint,
             label: 'Motion',
-          ),
-          FlawlessBottomNavItem(
-            iconCodePoint: Icons.auto_awesome_rounded.codePoint,
-            label: 'Onboard',
           ),
         ],
         currentIndex: tabIndex,

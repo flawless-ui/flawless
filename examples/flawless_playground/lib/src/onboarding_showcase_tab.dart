@@ -6,8 +6,12 @@ import 'package:flutter/material.dart';
 /// Flagship 3-step interactive onboarding showcase demonstrating morphing
 /// brand emblems, spring page indicators, and zero-toy production craft.
 class OnboardingShowcaseTab extends StatefulWidget {
+  /// Optional callback invoked when the user finishes onboarding on the last
+  /// slide (for example, navigating into the Blocks showcase).
+  final VoidCallback? onCompleted;
+
   /// Creates the Onboarding Showcase tab.
-  const OnboardingShowcaseTab({super.key});
+  const OnboardingShowcaseTab({super.key, this.onCompleted});
 
   @override
   State<OnboardingShowcaseTab> createState() => _OnboardingShowcaseTabState();
@@ -161,11 +165,17 @@ class _OnboardingShowcaseTabState extends State<OnboardingShowcaseTab> {
                         child: FlawlessButton(
                           label: _step < _slides.length - 1
                               ? 'Continue'
-                              : 'Replay Flow',
+                              : 'Get Started',
                           radius: FlawlessButtonRadius.pill,
-                          onPressed: () => setState(
-                            () => _step = (_step + 1) % _slides.length,
-                          ),
+                          onPressed: () {
+                            if (_step < _slides.length - 1) {
+                              setState(() => _step += 1);
+                            } else if (widget.onCompleted != null) {
+                              widget.onCompleted!();
+                            } else {
+                              setState(() => _step = 0);
+                            }
+                          },
                         ),
                       ),
                     ],

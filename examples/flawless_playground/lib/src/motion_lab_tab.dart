@@ -158,6 +158,16 @@ class _MotionLabTabState extends State<MotionLabTab> {
                   label: 'Simulate Reduced Motion',
                   onChanged: (v) => setState(() => _reducedMotion = v),
                 ),
+                if (_reducedMotion) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Reduced motion active — all 5 springs snap instantly (0ms, zero bounce) to respect OS accessibility.',
+                    style: tt.bodySmall?.copyWith(
+                      color: cs.onSurface.withValues(alpha: 0.66),
+                      height: 1.35,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

@@ -21,7 +21,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1200));
     await tester.pump(const Duration(milliseconds: 400));
 
+    // Starts on Onboarding tab and flows seamlessly into Blocks on finish.
     expect(find.text('Flawless Playground'), findsOneWidget);
+    expect(find.text('One UI, any aesthetic.'), findsOneWidget);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('Motion that feels physical.'), findsOneWidget);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('Watch to Desktop, once.'), findsOneWidget);
+
+    await tester.tap(find.text('Get Started'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
     expect(find.text('BATCH 1 COMPONENT SUITE'), findsOneWidget);
 
     // Switch to Neumorphic design system live.
@@ -30,21 +46,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 450));
     expect(tester.takeException(), isNull);
 
-    // Switch through Devices, Motion, and Onboard tabs.
-    await tester.tap(find.text('Devices'));
+    // Switch through Devices and Motion tabs via bottom nav icons.
+    await tester.tap(find.byIcon(Icons.devices_rounded));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 450));
     expect(find.text('MULTI-DEVICE IR STUDIO'), findsOneWidget);
+    expect(find.text('Watch'), findsOneWidget);
+    expect(find.text('Fold Cover'), findsOneWidget);
 
-    await tester.tap(find.text('Motion'));
+    await tester.tap(find.byIcon(Icons.animation_rounded));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 450));
     expect(find.text('COMPARE ALL 5 SPRINGS'), findsOneWidget);
-
-    await tester.tap(find.text('Onboard'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 450));
-    expect(find.text('One UI, any aesthetic.'), findsOneWidget);
 
     expect(tester.takeException(), isNull);
   });
@@ -55,6 +68,11 @@ void main() {
       await tester.pumpWidget(const FlawlessPlaygroundApp());
       await tester.pump(const Duration(milliseconds: 1200));
       await tester.pump(const Duration(milliseconds: 400));
+
+      // Navigate from Onboarding to Blocks where theme controls live.
+      await tester.tap(find.byIcon(Icons.widgets_rounded));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 450));
 
       ThemeData currentTheme() =>
           Theme.of(tester.element(find.text('Flawless Playground')));

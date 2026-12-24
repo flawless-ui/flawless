@@ -3,6 +3,8 @@ import 'package:flawless_motion/flawless_motion.dart';
 import 'package:flawless_ui/flawless_ui.dart';
 import 'package:flutter/material.dart';
 
+import 'device_frame_shell.dart';
+
 /// Interactive Multi-Device IR Studio previewing Watch, Phone, Tablet, and
 /// Desktop variations alongside live `FlawlessIrDartGenerator` output.
 class MultiDeviceIrTab extends StatefulWidget {
@@ -20,11 +22,22 @@ class _MultiDeviceIrTabState extends State<MultiDeviceIrTab> {
   static const _generator = FlawlessIrDartGenerator();
 
   static const _presetTitles = [
-    'Fintech Wallet',
-    'Boarding Pass',
-    'E-Commerce',
-    'Health Ring',
+    'Wallet',
+    'Boarding',
+    'Shop',
+    'Health',
   ];
+
+  String _deviceLabel(FlawlessDeviceFormFactor factor) {
+    return switch (factor) {
+      FlawlessDeviceFormFactor.watch => 'Watch',
+      FlawlessDeviceFormFactor.phone => 'Phone',
+      FlawlessDeviceFormFactor.foldableCompact => 'Fold Cover',
+      FlawlessDeviceFormFactor.foldableExpanded => 'Fold Open',
+      FlawlessDeviceFormFactor.tablet => 'Tablet',
+      FlawlessDeviceFormFactor.desktop => 'Desktop',
+    };
+  }
 
   FlawlessIrDocument _currentDocument() {
     return switch (_presetIndex) {
@@ -32,17 +45,6 @@ class _MultiDeviceIrTabState extends State<MultiDeviceIrTab> {
       1 => _passIr(),
       2 => _commerceIr(),
       _ => _healthIr(),
-    };
-  }
-
-  double _previewWidth(FlawlessDeviceFormFactor factor) {
-    return switch (factor) {
-      FlawlessDeviceFormFactor.watch => 204,
-      FlawlessDeviceFormFactor.phone => 352,
-      FlawlessDeviceFormFactor.foldableCompact => 420,
-      FlawlessDeviceFormFactor.foldableExpanded => 660,
-      FlawlessDeviceFormFactor.tablet => 580,
-      FlawlessDeviceFormFactor.desktop => 760,
     };
   }
 
@@ -161,8 +163,7 @@ class _MultiDeviceIrTabState extends State<MultiDeviceIrTab> {
                 children: [
                   for (final factor in FlawlessDeviceFormFactor.values)
                     FlawlessChip(
-                      label: factor.name[0].toUpperCase() +
-                          factor.name.substring(1),
+                      label: _deviceLabel(factor),
                       selected: _device == factor,
                       onPressed: () => setState(() => _device = factor),
                     ),
@@ -172,26 +173,29 @@ class _MultiDeviceIrTabState extends State<MultiDeviceIrTab> {
           ),
         ),
         const SizedBox(height: 18),
-        Center(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: FlawlessMorphContainer(
-              width: _previewWidth(_device),
-              borderRadius: BorderRadius.circular(
-                _device == FlawlessDeviceFormFactor.watch ? 44 : 28,
-              ),
-              padding: EdgeInsets.all(
-                _device == FlawlessDeviceFormFactor.watch ? 14 : 20,
-              ),
-              spring: FlawlessSpringSpec.snappy,
-              decoration: BoxDecoration(
-                color: cs.onSurface.withValues(alpha: 0.045),
-                border: Border.all(
-                  color: cs.onSurface.withValues(alpha: 0.14),
-                  width: _device == FlawlessDeviceFormFactor.watch ? 3.5 : 1.5,
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: MediaQuery.sizeOf(context).width - 48,
+            ),
+            child: Center(
+              child: AnimatedSize(
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOutCubic,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  child: DeviceFrameShell(
+                    key: ValueKey(_device),
+                    formFactor: _device,
+                    child: _buildPreviewContent(context, cs, tt),
+                  ),
                 ),
               ),
-              child: _buildPreviewContent(context, cs, tt),
             ),
           ),
         ),
