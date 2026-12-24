@@ -377,4 +377,127 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Batch 2 controls and overlays render and dismiss cleanly',
+      (tester) async {
+    var tileTapped = false;
+    var actionTapped = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: StatefulBuilder(
+            builder: (context, setState) {
+              return Scaffold(
+                body: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    const Wrap(
+                      spacing: 8,
+                      children: [
+                        FlawlessBadge(
+                            label: 'PRO', variant: FlawlessBadgeVariant.solid),
+                        FlawlessBadge(count: 142),
+                        FlawlessBadge(
+                            dot: true, tone: FlawlessAlertVariant.error),
+                        FlawlessAvatar(initials: 'james', showOnlineDot: true),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    FlawlessListTile(
+                      title: 'Studio Sync',
+                      subtitle: 'Connected',
+                      selected: tileTapped,
+                      onTap: () => setState(() => tileTapped = true),
+                    ),
+                    const SizedBox(height: 12),
+                    Builder(
+                      builder: (btnContext) => Column(
+                        children: [
+                          FlawlessButton(
+                            label: 'Open Dialog',
+                            onPressed: () => showFlawlessDialog<void>(
+                              context: btnContext,
+                              title: 'Confirm Action',
+                              description: 'Ready to proceed?',
+                              actions: [
+                                FlawlessButton(
+                                  label: 'Done',
+                                  onPressed: () =>
+                                      Navigator.of(btnContext).pop(),
+                                ),
+                              ],
+                            ),
+                          ),
+                          FlawlessButton(
+                            label: 'Open Sheet',
+                            onPressed: () => showFlawlessBottomSheet<void>(
+                              context: btnContext,
+                              title: 'Sheet Title',
+                              description: 'Sheet body.',
+                              actions: [
+                                FlawlessButton(
+                                  label: 'Close Sheet',
+                                  onPressed: () =>
+                                      Navigator.of(btnContext).pop(),
+                                ),
+                              ],
+                            ),
+                          ),
+                          FlawlessButton(
+                            label: 'Open Toast',
+                            onPressed: () => showFlawlessToast(
+                              btnContext,
+                              title: 'Saved',
+                              message: 'All changes synced.',
+                              variant: FlawlessAlertVariant.success,
+                              actionLabel: 'Undo',
+                              onAction: () => actionTapped = true,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('PRO'), findsOneWidget);
+    expect(find.text('99+'), findsOneWidget);
+    expect(find.text('JA'), findsOneWidget);
+
+    await tester.tap(find.text('Studio Sync'));
+    await tester.pump();
+    expect(tileTapped, isTrue);
+
+    await tester.tap(find.text('Open Dialog'));
+    await tester.pump();
+    expect(find.text('Confirm Action'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pump();
+    expect(find.text('Confirm Action'), findsNothing);
+
+    await tester.tap(find.text('Open Sheet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sheet Title'), findsOneWidget);
+    await tester.tap(find.text('Close Sheet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sheet Title'), findsNothing);
+
+    await tester.tap(find.text('Open Toast'));
+    await tester.pump();
+    expect(find.text('Saved'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    expect(actionTapped, isTrue);
+    expect(find.text('Saved'), findsNothing);
+
+    expect(tester.takeException(), isNull);
+  });
 }

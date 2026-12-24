@@ -310,3 +310,187 @@ class FlawlessProgressProps {
     this.semanticLabel,
   });
 }
+
+/// Immutable configuration passed to a [FlawlessComponentRenderer] when
+/// building a badge facade widget.
+class FlawlessBadgeProps {
+  /// Optional short text label rendered inside the badge.
+  final String? label;
+
+  /// Optional numeric count rendered when [dot] is `false` and [label] is null.
+  final int? count;
+
+  /// Maximum count displayed before formatting as `'<maxCount>+'`.
+  final int maxCount;
+
+  /// When `true`, renders a compact circular status dot.
+  final bool dot;
+
+  /// Visual style variant (`soft`, `solid`, or `outline`).
+  final FlawlessBadgeVariant variant;
+
+  /// Sizing preset (`sm`, `md`, or `lg`).
+  final FlawlessBadgeSize size;
+
+  /// Optional semantic tone (`success`, `error`, `info`, or `warning`).
+  final FlawlessAlertVariant? tone;
+
+  /// Optional leading icon widget displayed before the label.
+  final Widget? leadingIcon;
+
+  /// Optional accessibility label for screen readers.
+  final String? semanticLabel;
+
+  /// Creates badge rendering properties.
+  const FlawlessBadgeProps({
+    this.label,
+    this.count,
+    this.maxCount = 99,
+    this.dot = false,
+    this.variant = FlawlessBadgeVariant.soft,
+    this.size = FlawlessBadgeSize.md,
+    this.tone,
+    this.leadingIcon,
+    this.semanticLabel,
+  });
+}
+
+/// Immutable configuration passed to a [FlawlessComponentRenderer] when
+/// building an avatar facade widget.
+class FlawlessAvatarProps {
+  /// Optional initials rendered when [image] and [icon] are omitted.
+  final String? initials;
+
+  /// Optional image provider displayed inside the circular avatar.
+  final ImageProvider? image;
+
+  /// Optional icon widget displayed when [image] is omitted.
+  final Widget? icon;
+
+  /// Preset avatar diameter token (`xs` through `xl`).
+  final FlawlessAvatarPresetSize size;
+
+  /// Visual style variant (`solid`, `soft`, or `outline`).
+  final FlawlessAvatarVariant variant;
+
+  /// Whether to render a bottom-right online presence indicator dot.
+  final bool showOnlineDot;
+
+  /// Optional accessibility label for screen readers.
+  final String? semanticLabel;
+
+  /// Creates avatar rendering properties.
+  const FlawlessAvatarProps({
+    this.initials,
+    this.image,
+    this.icon,
+    this.size = FlawlessAvatarPresetSize.md,
+    this.variant = FlawlessAvatarVariant.soft,
+    this.showOnlineDot = false,
+    this.semanticLabel,
+  });
+}
+
+/// Immutable configuration passed to a [FlawlessComponentRenderer] when
+/// building a structured list-tile facade widget.
+class FlawlessListTileProps {
+  /// Primary title text displayed inside the tile.
+  final String title;
+
+  /// Optional secondary subtitle text displayed below [title].
+  final String? subtitle;
+
+  /// Optional leading widget (for example, an avatar or icon).
+  final Widget? leading;
+
+  /// Optional trailing widget (for example, a badge, switch, or chevron).
+  final Widget? trailing;
+
+  /// Callback invoked when the tile is tapped.
+  final VoidCallback? onTap;
+
+  /// Whether the tile renders in a highlighted selected state.
+  final bool selected;
+
+  /// Whether to use tighter vertical spacing.
+  final bool dense;
+
+  /// Whether to wrap the row in a [FlawlessAdaptiveSurface].
+  final bool showSurface;
+
+  /// Creates list-tile rendering properties.
+  const FlawlessListTileProps({
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.selected = false,
+    this.dense = false,
+    this.showSurface = true,
+  });
+}
+
+/// Immutable configuration passed to a [FlawlessComponentRenderer] when
+/// building a modal dialog or bottom-sheet facade widget.
+class FlawlessDialogProps {
+  /// Primary heading text displayed at the top of the modal.
+  final String title;
+
+  /// Optional supporting body text displayed below [title].
+  final String? description;
+
+  /// Optional custom body content rendered beneath [description].
+  final Widget? content;
+
+  /// Optional action widgets arranged along the modal footer.
+  final List<Widget> actions;
+
+  /// Optional decorative or semantic icon rendered above or beside [title].
+  final Widget? icon;
+
+  /// Modal presentation variant (`dialog`, `bottomSheet`, or `fullScreen`).
+  final FlawlessModalVariant variant;
+
+  /// Creates modal dialog or bottom-sheet rendering properties.
+  const FlawlessDialogProps({
+    required this.title,
+    this.description,
+    this.content,
+    this.actions = const [],
+    this.icon,
+    this.variant = FlawlessModalVariant.dialog,
+  });
+}
+
+/// Immutable configuration passed to a [FlawlessComponentRenderer] when
+/// building a transient toast notification facade widget.
+class FlawlessToastProps {
+  /// Primary message displayed inside the toast.
+  final String message;
+
+  /// Optional bold title displayed above [message].
+  final String? title;
+
+  /// Semantic status variant (`success`, `error`, `info`, or `warning`).
+  final FlawlessAlertVariant variant;
+
+  /// Optional inline action button label.
+  final String? actionLabel;
+
+  /// Callback invoked when the action button is tapped.
+  final VoidCallback? onAction;
+
+  /// Optional callback invoked when the dismiss button is tapped.
+  final VoidCallback? onDismiss;
+
+  /// Creates toast rendering properties.
+  const FlawlessToastProps({
+    required this.message,
+    this.title,
+    this.variant = FlawlessAlertVariant.info,
+    this.actionLabel,
+    this.onAction,
+    this.onDismiss,
+  });
+}

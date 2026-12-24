@@ -38,7 +38,7 @@ void main() {
     await tester.tap(find.text('Get Started'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 450));
-    expect(find.text('BATCH 1 COMPONENT SUITE'), findsOneWidget);
+    expect(find.text('CORE COMPONENT SUITE (15 BLOCKS)'), findsOneWidget);
 
     // Switch to Neumorphic design system live.
     await tester.tap(find.text('Neumorphic'));
@@ -105,4 +105,42 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('Batch 2 overlays open Dialog and Toast cleanly', (tester) async {
+    await tester.pumpWidget(const FlawlessPlaygroundApp());
+    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(find.byIcon(Icons.widgets_rounded));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+
+    await tester.scrollUntilVisible(
+      find.text('Dialog'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.drag(find.byType(ListView).first, const Offset(0, -240));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Dialog'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('Export Screen'), findsOneWidget);
+
+    await tester.tap(find.text('Confirm'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('Export Screen'), findsNothing);
+
+    await tester.tap(find.text('Toast'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Tokens Synced'), findsOneWidget);
+
+    // Advance past auto-dismiss + exit transition so no pending timers remain.
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.text('Tokens Synced'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

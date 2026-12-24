@@ -269,21 +269,24 @@ $pad)''',
       FlawlessIrNodeType.toggleSwitch => _emitSwitch(node, imports: imports),
       FlawlessIrNodeType.checkbox => _emitCheckbox(node, imports: imports),
       FlawlessIrNodeType.chip => _emitChip(node, imports: imports),
-      FlawlessIrNodeType.badge =>
-        'Badge(label: Text(${_dartString(node.props['label'] as String? ?? '1')}))',
-      FlawlessIrNodeType.avatar =>
-        'CircleAvatar(radius: ${(node.props['radius'] as num?)?.toDouble() ?? 20.0}, child: Text(${_dartString(node.props['initials'] as String? ?? 'F')}))',
-      FlawlessIrNodeType.listTile => '''ListTile(
-${innerPad}title: Text(${_dartString(node.props['title'] as String? ?? node.label ?? 'Item')}),
-${node.props['subtitle'] is String ? '${innerPad}subtitle: Text(${_dartString(node.props['subtitle']! as String)}),\n' : ''}$pad)''',
+      FlawlessIrNodeType.badge => _emitBadge(node, imports: imports),
+      FlawlessIrNodeType.avatar => _emitAvatar(node, imports: imports),
+      FlawlessIrNodeType.listTile => _emitListTile(
+          node,
+          indent: indent,
+          imports: imports,
+        ),
       FlawlessIrNodeType.tabs =>
         _emitTabs(node, indent: indent, imports: imports),
       FlawlessIrNodeType.searchBar => _emitSearchBar(node, imports: imports),
       FlawlessIrNodeType.progress => _emitProgress(node, imports: imports),
-      FlawlessIrNodeType.dialog => '''AlertDialog(
-${innerPad}title: Text(${_dartString(node.props['title'] as String? ?? node.label ?? 'Dialog')}),
-${innerPad}content: ${emitFirstChildOrBox()},
-$pad)''',
+      FlawlessIrNodeType.dialog => _emitDialog(
+          node,
+          indent: indent,
+          imports: imports,
+          childExpr: emitFirstChildOrBox(),
+        ),
+      FlawlessIrNodeType.toast => _emitToast(node, imports: imports),
       FlawlessIrNodeType.text => _emitText(node),
       FlawlessIrNodeType.icon => _emitIcon(node),
       FlawlessIrNodeType.animatedNumber => _emitAnimatedNumber(
@@ -582,6 +585,117 @@ $pad)''';
     final listLiteral = tabLabels.map(_dartString).join(', ');
     final selected = (node.props['selectedIndex'] as num?)?.toInt() ?? 0;
     return 'FlawlessTabs(tabs: const [$listLiteral], selectedIndex: $selected, onChanged: (_) {})';
+  }
+
+  String _emitBadge(FlawlessIrNode node, {required Set<String> imports}) {
+    imports.add('package:flawless_ui/flawless_ui.dart');
+    final parts = <String>[];
+    final label = node.props['label'];
+    final count = node.props['count'];
+    final dot = node.props['dot'] == true;
+    if (dot) {
+      parts.add('dot: true');
+    } else if (count is num) {
+      parts.add('count: ${count.toInt()}');
+    } else {
+      parts.add('label: ${_dartString(label as String? ?? '1')}');
+    }
+    final variant = node.props['variant'];
+    if (variant is String &&
+        const {'soft', 'solid', 'outline'}.contains(variant)) {
+      imports.add('package:flawless_core/flawless_core.dart');
+      parts.add('variant: FlawlessBadgeVariant.$variant');
+    }
+    final size = node.props['size'];
+    if (size is String && const {'sm', 'md', 'lg'}.contains(size)) {
+      imports.add('package:flawless_core/flawless_core.dart');
+      parts.add('size: FlawlessBadgeSize.$size');
+    }
+    return 'FlawlessBadge(${parts.join(', ')})';
+  }
+
+  String _emitAvatar(FlawlessIrNode node, {required Set<String> imports}) {
+    imports.add('package:flawless_ui/flawless_ui.dart');
+    final parts = <String>[];
+    final initials = node.props['initials'] as String? ?? 'FL';
+    parts.add('initials: ${_dartString(initials)}');
+    final size = node.props['size'];
+    if (size is String && const {'xs', 'sm', 'md', 'lg', 'xl'}.contains(size)) {
+      imports.add('package:flawless_core/flawless_core.dart');
+      parts.add('size: FlawlessAvatarPresetSize.$size');
+    }
+    final variant = node.props['variant'];
+    if (variant is String &&
+        const {'solid', 'soft', 'outline'}.contains(variant)) {
+      imports.add('package:flawless_core/flawless_core.dart');
+      parts.add('variant: FlawlessAvatarVariant.$variant');
+    }
+    if (node.props['showOnlineDot'] == true) {
+      parts.add('showOnlineDot: true');
+    }
+    return 'FlawlessAvatar(${parts.join(', ')})';
+  }
+
+  String _emitListTile(
+    FlawlessIrNode node, {
+    required int indent,
+    required Set<String> imports,
+  }) {
+    imports.add('package:flawless_ui/flawless_ui.dart');
+    final pad = ' ' * indent;
+    final innerPad = ' ' * (indent + 2);
+    final title =
+        _dartString(node.props['title'] as String? ?? node.label ?? 'Item');
+    final subtitle = node.props['subtitle'];
+    final selected = node.props['selected'] == true ? 'true' : 'false';
+    return '''FlawlessListTile(
+${innerPad}title: $title,
+${subtitle is String ? '${innerPad}subtitle: ${_dartString(subtitle)},\n' : ''}${innerPad}selected: $selected,
+${innerPad}onTap: () {},
+$pad)''';
+  }
+
+  String _emitDialog(
+    FlawlessIrNode node, {
+    required int indent,
+    required Set<String> imports,
+    required String childExpr,
+  }) {
+    imports.add('package:flawless_ui/flawless_ui.dart');
+    final pad = ' ' * indent;
+    final innerPad = ' ' * (indent + 2);
+    final title =
+        _dartString(node.props['title'] as String? ?? node.label ?? 'Dialog');
+    final description = node.props['description'];
+    final variant = node.props['variant'];
+    final hasVariant = variant is String &&
+        const {'dialog', 'bottomSheet', 'fullScreen'}.contains(variant);
+    if (hasVariant) {
+      imports.add('package:flawless_core/flawless_core.dart');
+    }
+    return '''FlawlessDialog(
+${innerPad}title: $title,
+${description is String ? '${innerPad}description: ${_dartString(description)},\n' : ''}${hasVariant ? '${innerPad}variant: FlawlessModalVariant.$variant,\n' : ''}${innerPad}content: $childExpr,
+$pad)''';
+  }
+
+  String _emitToast(FlawlessIrNode node, {required Set<String> imports}) {
+    imports.add('package:flawless_ui/flawless_ui.dart');
+    final message = _dartString(
+      node.props['message'] as String? ?? node.label ?? 'Notification',
+    );
+    final title = node.props['title'];
+    final variant = node.props['variant'];
+    final parts = <String>['message: $message'];
+    if (title is String && title.isNotEmpty) {
+      parts.add('title: ${_dartString(title)}');
+    }
+    if (variant is String &&
+        const {'success', 'error', 'info', 'warning'}.contains(variant)) {
+      imports.add('package:flawless_core/flawless_core.dart');
+      parts.add('variant: FlawlessAlertVariant.$variant');
+    }
+    return 'FlawlessToast(${parts.join(', ')})';
   }
 
   String _emitThemeScope(

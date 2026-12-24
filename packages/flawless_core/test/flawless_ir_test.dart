@@ -500,5 +500,86 @@ void main() {
         'v1',
       );
     });
+
+    test('emits Batch 2 Flawless UI facades with minimal imports', () {
+      const generator = FlawlessIrDartGenerator();
+      const doc = FlawlessIrDocument(
+        id: 'batch2_showcase',
+        name: 'Batch 2 Showcase',
+        designSystemId: 'glass',
+        root: FlawlessIrNode(
+          id: 'col',
+          type: FlawlessIrNodeType.column,
+          children: [
+            FlawlessIrNode(
+              id: 'b1',
+              type: FlawlessIrNodeType.badge,
+              props: {'label': 'PRO', 'variant': 'solid', 'size': 'sm'},
+            ),
+            FlawlessIrNode(
+              id: 'a1',
+              type: FlawlessIrNodeType.avatar,
+              props: {
+                'initials': 'JK',
+                'size': 'lg',
+                'variant': 'outline',
+                'showOnlineDot': true,
+              },
+            ),
+            FlawlessIrNode(
+              id: 'lt1',
+              type: FlawlessIrNodeType.listTile,
+              props: {
+                'title': 'Studio Sync',
+                'subtitle': 'Connected over MCP',
+                'selected': true,
+              },
+            ),
+            FlawlessIrNode(
+              id: 'd1',
+              type: FlawlessIrNodeType.dialog,
+              props: {
+                'title': 'Export Project',
+                'description': 'Ready to ship clean Dart code.',
+                'variant': 'bottomSheet',
+              },
+            ),
+            FlawlessIrNode(
+              id: 't1',
+              type: FlawlessIrNodeType.toast,
+              props: {
+                'title': 'Saved',
+                'message': 'Tokens synced to workspace.',
+                'variant': 'success',
+              },
+            ),
+          ],
+        ),
+      );
+
+      final result = generator.generate(
+        doc,
+        options: const FlawlessDartCodegenOptions(
+          targetFormFactor: FlawlessDeviceFormFactor.phone,
+        ),
+      );
+
+      expect(result.validation.isValid, isTrue);
+      expect(result.source, contains('FlawlessBadge('));
+      expect(result.source, contains('FlawlessBadgeVariant.solid'));
+      expect(result.source, contains('FlawlessAvatar('));
+      expect(result.source, contains('showOnlineDot: true'));
+      expect(result.source, contains('FlawlessListTile('));
+      expect(result.source, contains('FlawlessDialog('));
+      expect(result.source, contains('FlawlessModalVariant.bottomSheet'));
+      expect(result.source, contains('FlawlessToast('));
+      expect(result.source, contains('FlawlessAlertVariant.success'));
+      expect(result.imports, contains('package:flawless_ui/flawless_ui.dart'));
+      expect(
+        result.imports,
+        contains('package:flawless_core/flawless_core.dart'),
+      );
+      expect(result.source, isNot(contains('Color(0x')));
+    });
   });
 }

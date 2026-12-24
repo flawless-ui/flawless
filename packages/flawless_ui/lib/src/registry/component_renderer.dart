@@ -67,4 +67,29 @@ abstract class FlawlessComponentRenderer {
   Widget buildProgress(BuildContext context, FlawlessProgressProps props) {
     return _fallback.buildProgress(context, props);
   }
+
+  /// Builds a badge widget for the given [props].
+  Widget buildBadge(BuildContext context, FlawlessBadgeProps props) {
+    return _fallback.buildBadge(context, props);
+  }
+
+  /// Builds an avatar widget for the given [props].
+  Widget buildAvatar(BuildContext context, FlawlessAvatarProps props) {
+    return _fallback.buildAvatar(context, props);
+  }
+
+  /// Builds a structured list-tile widget for the given [props].
+  Widget buildListTile(BuildContext context, FlawlessListTileProps props) {
+    return _fallback.buildListTile(context, props);
+  }
+
+  /// Builds a modal dialog or bottom-sheet widget for the given [props].
+  Widget buildDialog(BuildContext context, FlawlessDialogProps props) {
+    return _fallback.buildDialog(context, props);
+  }
+
+  /// Builds a toast notification widget for the given [props].
+  Widget buildToast(BuildContext context, FlawlessToastProps props) {
+    return _fallback.buildToast(context, props);
+  }
 }

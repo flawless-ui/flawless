@@ -29,6 +29,14 @@ class FlawlessAdaptiveSurface extends StatelessWidget {
   /// to keep text razor-sharp and avoid stacked `BackdropFilter` GPU cost.
   final bool enableBlur;
 
+  /// Whether this surface floats above a dimmed modal scrim (such as a dialog
+  /// or bottom sheet).
+  ///
+  /// On neumorphic themes, modal surfaces replace bright outer highlight halos
+  /// with clean ambient elevation shadows and a crisp ceramic edge border so
+  /// they never glow awkwardly over a dark scrim.
+  final bool isModalSurface;
+
   /// Creates an adaptive token-driven surface.
   const FlawlessAdaptiveSurface({
     super.key,
@@ -37,6 +45,7 @@ class FlawlessAdaptiveSurface extends StatelessWidget {
     this.padding = EdgeInsets.zero,
     this.highlighted = false,
     this.enableBlur = true,
+    this.isModalSurface = false,
   });
 
   @override
@@ -53,14 +62,19 @@ class FlawlessAdaptiveSurface extends StatelessWidget {
     final isNeumorphic =
         surface.treatment == FlawlessSurfaceTreatment.neumorphic;
 
-    final outerShadows = _resolveShadows(surface, cs);
+    final outerShadows = isModalSurface && isNeumorphic
+        ? _resolveShadowLayers(tokens.elevation.lg, cs)
+        : _resolveShadows(surface, cs);
     final borderColor = highlighted
         ? cs.primary.withValues(alpha: isBlurred ? 0.55 : 0.72)
         : (isBlurred
             ? (isDark ? cs.onSurface : cs.surface)
                 .withValues(alpha: isDark ? 0.22 : 0.85)
             : (isNeumorphic
-                ? cs.onSurface.withValues(alpha: 0.04)
+                ? (isModalSurface
+                    ? (isDark ? cs.onSurface : cs.surface)
+                        .withValues(alpha: isDark ? 0.12 : 0.72)
+                    : cs.onSurface.withValues(alpha: 0.04))
                 : cs.onSurface.withValues(alpha: 0.12)));
 
     final interior = DecoratedBox(
@@ -81,8 +95,19 @@ class FlawlessAdaptiveSurface extends StatelessWidget {
                   ),
                 ],
               )
-            : null,
-        color: isBlurred ? null : cs.surface,
+            : (isNeumorphic
+                ? LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color.lerp(
+                          cs.surface, Colors.white, isDark ? 0.045 : 0.26)!,
+                      Color.lerp(
+                          cs.surface, Colors.black, isDark ? 0.14 : 0.035)!,
+                    ],
+                  )
+                : null),
+        color: isBlurred || isNeumorphic ? null : cs.surface,
         border: Border.all(
           color: borderColor,
           width: highlighted ? 1.4 : (isBlurred ? 1.1 : 1.0),
@@ -120,9 +145,16 @@ class FlawlessAdaptiveSurface extends StatelessWidget {
     FlawlessSurfaceTokens surface,
     ColorScheme cs,
   ) {
-    if (surface.shadows.isEmpty) return const [];
+    return _resolveShadowLayers(surface.shadows, cs);
+  }
+
+  List<BoxShadow> _resolveShadowLayers(
+    List<FlawlessShadowLayer> layers,
+    ColorScheme cs,
+  ) {
+    if (layers.isEmpty) return const [];
     return [
-      for (final layer in surface.shadows)
+      for (final layer in layers)
         BoxShadow(
           color: parseFlawlessHex(layer.color, fallback: cs.shadow)
               .withValues(alpha: layer.opacity),

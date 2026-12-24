@@ -181,7 +181,7 @@ void main() {
 
     test('executes discovery tools accurately', () async {
       final comps = await _callTool(server, 'list_components', {'group': 'ui'});
-      expect(comps['count'], 10);
+      expect(comps['count'], 15);
 
       final schema = await _callTool(
         server,
@@ -324,6 +324,47 @@ void main() {
       expect((lines[0]['error'] as Map<String, Object?>)['code'], -32700);
       expect(lines[1]['id'], 7);
       expect(lines[1]['result'], isEmpty);
+    });
+
+    test('lists all 15 core UI components and resolves dialog/toast schemas',
+        () async {
+      final listResult = await _callTool(server, 'list_components', {
+        'group': 'ui',
+      });
+      final items = (listResult['components'] as List)
+          .cast<Map<String, Object?>>()
+          .map((entry) => entry['name'] as String)
+          .toSet();
+      expect(
+        items,
+        equals({
+          'button',
+          'card',
+          'bottomNavBar',
+          'textField',
+          'toggleSwitch',
+          'checkbox',
+          'chip',
+          'searchBar',
+          'tabs',
+          'progress',
+          'badge',
+          'avatar',
+          'listTile',
+          'dialog',
+          'toast',
+        }),
+      );
+
+      final dialogSchema = await _callTool(server, 'get_component_schema', {
+        'name': 'dialog',
+      });
+      expect(dialogSchema['name'], 'dialog');
+
+      final toastSchema = await _callTool(server, 'get_component_schema', {
+        'name': 'toast',
+      });
+      expect(toastSchema['name'], 'toast');
     });
   });
 }
