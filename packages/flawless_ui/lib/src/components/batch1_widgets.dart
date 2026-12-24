@@ -430,6 +430,7 @@ class FlawlessDefaultChip extends StatelessWidget {
           )
         : FlawlessAdaptiveSurface(
             borderRadius: radius,
+            enableBlur: false,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: content,
           );
@@ -597,11 +598,20 @@ class _FlawlessDefaultTabsState extends State<FlawlessDefaultTabs>
 
     return FlawlessAdaptiveSurface(
       borderRadius: outerRadius,
+      enableBlur: false,
       padding: const EdgeInsets.all(4),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final segmentWidth = constraints.maxWidth / tabs.length;
-          return SizedBox(
+          const minSegmentWidth = 84.0;
+          final needsScroll =
+              constraints.maxWidth / tabs.length < minSegmentWidth;
+          final segmentWidth = needsScroll
+              ? minSegmentWidth
+              : constraints.maxWidth / tabs.length;
+          final totalWidth = segmentWidth * tabs.length;
+
+          final content = SizedBox(
+            width: totalWidth,
             height: 38,
             child: Stack(
               children: [
@@ -636,26 +646,33 @@ class _FlawlessDefaultTabsState extends State<FlawlessDefaultTabs>
                 Row(
                   children: [
                     for (var i = 0; i < tabs.length; i++)
-                      Expanded(
+                      SizedBox(
+                        width: segmentWidth,
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () => widget.props.onChanged(i),
-                          child: Center(
-                            child: Text(
-                              tabs[i],
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelMedium
-                                  ?.copyWith(
-                                    fontWeight: i == widget.props.selectedIndex
-                                        ? FontWeight.w600
-                                        : FontWeight.w500,
-                                    color: i == widget.props.selectedIndex
-                                        ? cs.onPrimary
-                                        : cs.onSurface.withValues(alpha: 0.68),
-                                  ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: Center(
+                              child: Text(
+                                tabs[i],
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelMedium
+                                    ?.copyWith(
+                                      fontWeight:
+                                          i == widget.props.selectedIndex
+                                              ? FontWeight.w600
+                                              : FontWeight.w500,
+                                      color: i == widget.props.selectedIndex
+                                          ? cs.onPrimary
+                                          : cs.onSurface.withValues(
+                                              alpha: 0.68,
+                                            ),
+                                    ),
+                              ),
                             ),
                           ),
                         ),
@@ -664,6 +681,13 @@ class _FlawlessDefaultTabsState extends State<FlawlessDefaultTabs>
                 ),
               ],
             ),
+          );
+
+          if (!needsScroll) return content;
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: content,
           );
         },
       ),

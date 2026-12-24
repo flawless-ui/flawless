@@ -23,6 +23,12 @@ class FlawlessAdaptiveSurface extends StatelessWidget {
   /// Optional explicit highlight state (for selected/focused controls).
   final bool highlighted;
 
+  /// Whether to apply a `BackdropFilter` blur layer on blurred treatments.
+  ///
+  /// Set to `false` for nested controls inside an already-blurred glass card
+  /// to keep text razor-sharp and avoid stacked `BackdropFilter` GPU cost.
+  final bool enableBlur;
+
   /// Creates an adaptive token-driven surface.
   const FlawlessAdaptiveSurface({
     super.key,
@@ -30,6 +36,7 @@ class FlawlessAdaptiveSurface extends StatelessWidget {
     this.borderRadius,
     this.padding = EdgeInsets.zero,
     this.highlighted = false,
+    this.enableBlur = true,
   });
 
   @override
@@ -89,7 +96,7 @@ class FlawlessAdaptiveSurface extends StatelessWidget {
 
     final clipped = ClipRRect(
       borderRadius: radius,
-      child: isBlurred && surface.blurSigma > 0
+      child: enableBlur && isBlurred && surface.blurSigma > 0
           ? BackdropFilter(
               filter: ImageFilter.blur(
                 sigmaX: surface.blurSigma.clamp(0.0, 28.0),
