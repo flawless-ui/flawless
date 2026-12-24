@@ -17,5 +17,10 @@ export 'tokens/design_tokens.dart';
 
 export 'specs/component_specs.dart';
 
+export 'ir/ir_node.dart';
+export 'ir/ir_document.dart';
+export 'ir/ir_validator.dart';
+export 'ir/ir_dart_codegen.dart';
+
 export 'component_properties_reader.dart';
 export 'component_enums.dart';
