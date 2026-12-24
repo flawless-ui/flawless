@@ -79,6 +79,7 @@ class _StudioCatalogTabState extends State<StudioCatalogTab> {
   int _selectedChip = 0;
   bool _subtreeGlass = true;
   String _searchQuery = '';
+  int _selectedTile = 0;
 
   static const _chipLabels = ['Fintech', 'E-Commerce', 'Travel', 'Watch'];
 
@@ -227,7 +228,7 @@ class _StudioCatalogTabState extends State<StudioCatalogTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'BATCH 1 COMPONENT SUITE',
+                'CORE COMPONENT SUITE (15 BLOCKS)',
                 style: tt.labelSmall?.copyWith(
                   letterSpacing: 0.7,
                   color: cs.onSurface.withValues(alpha: 0.56),
@@ -339,6 +340,155 @@ class _StudioCatalogTabState extends State<StudioCatalogTab> {
                     variant: FlawlessProgressVariant.circular,
                     value: 0.78,
                     size: 46,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        FlawlessCard(
+          padding: FlawlessCardPadding.lg,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'OVERLAYS, AVATARS & LISTS',
+                style: tt.labelSmall?.copyWith(
+                  letterSpacing: 0.7,
+                  color: cs.onSurface.withValues(alpha: 0.56),
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Wrap(
+                spacing: 12,
+                runSpacing: 10,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  FlawlessAvatar(
+                    initials: 'FL',
+                    size: FlawlessAvatarPresetSize.sm,
+                    variant: FlawlessAvatarVariant.solid,
+                  ),
+                  FlawlessAvatar(
+                    initials: 'JK',
+                    size: FlawlessAvatarPresetSize.md,
+                    showOnlineDot: true,
+                  ),
+                  FlawlessAvatar(
+                    icon: Icon(Icons.auto_awesome_rounded),
+                    size: FlawlessAvatarPresetSize.lg,
+                    variant: FlawlessAvatarVariant.outline,
+                  ),
+                  FlawlessBadge(
+                    label: 'PRO',
+                    variant: FlawlessBadgeVariant.solid,
+                    size: FlawlessBadgeSize.sm,
+                  ),
+                  FlawlessBadge(count: 12),
+                  FlawlessBadge(
+                    label: '120fps',
+                    variant: FlawlessBadgeVariant.outline,
+                  ),
+                  FlawlessBadge(dot: true),
+                ],
+              ),
+              const SizedBox(height: 14),
+              FlawlessListTile(
+                title: 'Design Token Sync',
+                subtitle: 'W3C DTCG JSON verified',
+                selected: _selectedTile == 0,
+                leading: const FlawlessAvatar(
+                  initials: 'DS',
+                  size: FlawlessAvatarPresetSize.sm,
+                ),
+                trailing: const FlawlessBadge(label: 'Live'),
+                onTap: () => setState(() => _selectedTile = 0),
+              ),
+              const SizedBox(height: 10),
+              FlawlessListTile(
+                title: 'Multi-Device IR Export',
+                subtitle: 'Watch, Phone, Fold, Tablet, Desktop',
+                selected: _selectedTile == 1,
+                leading: const FlawlessAvatar(
+                  icon: Icon(Icons.devices_rounded),
+                  size: FlawlessAvatarPresetSize.sm,
+                  variant: FlawlessAvatarVariant.outline,
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: cs.onSurface.withValues(alpha: 0.56),
+                ),
+                onTap: () => setState(() => _selectedTile = 1),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: FlawlessButton(
+                      label: 'Dialog',
+                      size: FlawlessButtonSize.sm,
+                      variant: FlawlessButtonVariant.surface,
+                      radius: FlawlessButtonRadius.pill,
+                      onPressed: () => showFlawlessDialog<void>(
+                        context: context,
+                        icon: const Icon(Icons.layers_rounded),
+                        title: 'Export Screen',
+                        description:
+                            'Generate clean, zero-lock-in Flutter Dart from your active Flawless IR.',
+                        actions: [
+                          FlawlessButton(
+                            label: 'Cancel',
+                            size: FlawlessButtonSize.sm,
+                            variant: FlawlessButtonVariant.ghost,
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                          FlawlessButton(
+                            label: 'Confirm',
+                            size: FlawlessButtonSize.sm,
+                            radius: FlawlessButtonRadius.pill,
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FlawlessButton(
+                      label: 'Sheet',
+                      size: FlawlessButtonSize.sm,
+                      variant: FlawlessButtonVariant.surface,
+                      radius: FlawlessButtonRadius.pill,
+                      onPressed: () => showFlawlessBottomSheet<void>(
+                        context: context,
+                        title: 'Surface Treatment',
+                        description:
+                            'Switch optical blur, specular rim, and elevation across every component.',
+                        actions: [
+                          FlawlessButton(
+                            label: 'Done',
+                            radius: FlawlessButtonRadius.pill,
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FlawlessButton(
+                      label: 'Toast',
+                      size: FlawlessButtonSize.sm,
+                      variant: FlawlessButtonVariant.primary,
+                      radius: FlawlessButtonRadius.pill,
+                      onPressed: () => showFlawlessToast(
+                        context,
+                        title: 'Tokens Synced',
+                        message: 'All 15 components updated seamlessly.',
+                        variant: FlawlessAlertVariant.success,
+                      ),
+                    ),
                   ),
                 ],
               ),
