@@ -1,0 +1,28 @@
+name: flawless_mcp
+description: Universal, vendor-neutral Model Context Protocol (MCP) server exposing Flawless IR v1, W3C DTCG design tokens, motion presets, and deterministic Flutter code generation.
+version: 0.1.0-alpha.7
+homepage: https://flawless.codelabmw.dev
+repository: https://github.com/flawless-ui/flawless
+issue_tracker: https://github.com/flawless-ui/flawless/issues
+
+topics:
+  - mcp
+  - design-system
+  - flutter
+  - ui
+  - tokens
+
+resolution: workspace
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flawless_core: ^0.1.0-alpha.7
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
+
+executables:
+  flawless_mcp: flawless_mcp
