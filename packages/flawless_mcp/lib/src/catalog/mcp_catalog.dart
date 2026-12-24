@@ -318,6 +318,109 @@ class FlawlessMcpCatalog {
           },
         ),
         FlawlessMcpComponentEntry(
+          name: 'badge',
+          group: 'ui',
+          packageName: 'flawless_ui',
+          description:
+              'Token-driven status badge supporting compact dots, counts (99+), labels, and semantic tones.',
+          propSchema: {
+            'type': 'object',
+            'properties': {
+              'label': {'type': 'string'},
+              'count': {'type': 'integer'},
+              'dot': {'type': 'boolean'},
+              'variant': {
+                'type': 'string',
+                'enum': ['soft', 'solid', 'outline'],
+              },
+              'size': {
+                'type': 'string',
+                'enum': ['sm', 'md', 'lg'],
+              },
+              'tone': {
+                'type': 'string',
+                'enum': ['success', 'error', 'info', 'warning'],
+              },
+            },
+          },
+        ),
+        FlawlessMcpComponentEntry(
+          name: 'avatar',
+          group: 'ui',
+          packageName: 'flawless_ui',
+          description:
+              'Circular user or entity avatar with initials, image, or icon plus optional online presence dot.',
+          propSchema: {
+            'type': 'object',
+            'properties': {
+              'initials': {'type': 'string'},
+              'size': {
+                'type': 'string',
+                'enum': ['xs', 'sm', 'md', 'lg', 'xl'],
+              },
+              'variant': {
+                'type': 'string',
+                'enum': ['solid', 'soft', 'outline'],
+              },
+              'showOnlineDot': {'type': 'boolean'},
+            },
+          },
+        ),
+        FlawlessMcpComponentEntry(
+          name: 'listTile',
+          group: 'ui',
+          packageName: 'flawless_ui',
+          description:
+              'Structured interactive list row with optional leading/trailing slots and surface chrome.',
+          propSchema: {
+            'type': 'object',
+            'properties': {
+              'title': {'type': 'string'},
+              'subtitle': {'type': 'string'},
+              'selected': {'type': 'boolean'},
+              'dense': {'type': 'boolean'},
+              'showSurface': {'type': 'boolean'},
+            },
+          },
+        ),
+        FlawlessMcpComponentEntry(
+          name: 'dialog',
+          group: 'ui',
+          packageName: 'flawless_ui',
+          description:
+              'Adaptive modal dialog or bottom sheet surface respecting reduced-motion transitions.',
+          propSchema: {
+            'type': 'object',
+            'properties': {
+              'title': {'type': 'string'},
+              'description': {'type': 'string'},
+              'variant': {
+                'type': 'string',
+                'enum': ['dialog', 'bottomSheet', 'fullScreen'],
+              },
+            },
+          },
+        ),
+        FlawlessMcpComponentEntry(
+          name: 'toast',
+          group: 'ui',
+          packageName: 'flawless_ui',
+          description:
+              'Transient semantic toast banner with optional title, action button, and dismiss control.',
+          propSchema: {
+            'type': 'object',
+            'properties': {
+              'title': {'type': 'string'},
+              'message': {'type': 'string'},
+              'variant': {
+                'type': 'string',
+                'enum': ['success', 'error', 'info', 'warning'],
+              },
+              'actionLabel': {'type': 'string'},
+            },
+          },
+        ),
+        FlawlessMcpComponentEntry(
           name: 'animatedNumber',
           group: 'motion',
           packageName: 'flawless_motion',
