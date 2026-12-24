@@ -114,6 +114,9 @@ enum FlawlessIrNodeType {
   /// Modal dialog surface.
   dialog,
 
+  /// Transient notification toast banner.
+  toast,
+
   // Content primitives
   /// Text label node.
   text,
