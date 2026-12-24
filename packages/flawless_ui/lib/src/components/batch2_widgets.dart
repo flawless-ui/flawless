@@ -150,6 +150,10 @@ class FlawlessDefaultAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final tokens = FlawlessTheme.tokensOf(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isNeumorphic =
+        tokens.surface.treatment == FlawlessSurfaceTreatment.neumorphic;
 
     final diameter = switch (props.size) {
       FlawlessAvatarPresetSize.xs => 24.0,
@@ -162,9 +166,12 @@ class FlawlessDefaultAvatar extends StatelessWidget {
     final (bg, fg, border) = switch (props.variant) {
       FlawlessAvatarVariant.solid => (cs.primary, cs.onPrimary, null),
       FlawlessAvatarVariant.soft => (
-          cs.primary.withValues(alpha: 0.12),
-          cs.primary,
-          Border.all(color: cs.onSurface.withValues(alpha: 0.08), width: 1),
+          isNeumorphic ? cs.surface : cs.primary.withValues(alpha: 0.12),
+          isNeumorphic ? cs.onSurface : cs.primary,
+          Border.all(
+            color: cs.onSurface.withValues(alpha: isNeumorphic ? 0.05 : 0.08),
+            width: 1,
+          ),
         ),
       FlawlessAvatarVariant.outline => (
           cs.surface,
@@ -172,6 +179,23 @@ class FlawlessDefaultAvatar extends StatelessWidget {
           Border.all(color: cs.onSurface.withValues(alpha: 0.28), width: 1.2),
         ),
     };
+
+    final avatarShadows = isNeumorphic && tokens.surface.shadows.isNotEmpty
+        ? [
+            for (final layer in tokens.surface.shadows)
+              BoxShadow(
+                color: parseFlawlessHex(layer.color, fallback: cs.shadow)
+                    .withValues(alpha: layer.opacity * 0.8),
+                blurRadius: layer.blurRadius * 0.6,
+                spreadRadius: layer.spreadRadius,
+                offset: Offset(layer.offsetX * 0.55, layer.offsetY * 0.55),
+              ),
+          ]
+        : null;
+
+    final useCeramicGradient = isNeumorphic &&
+        props.variant != FlawlessAvatarVariant.solid &&
+        props.image == null;
 
     final trimmed = (props.initials ?? '').trim().toUpperCase();
     final shortInitials =
@@ -219,9 +243,20 @@ class FlawlessDefaultAvatar extends StatelessWidget {
               height: diameter,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: bg,
+                color: useCeramicGradient ? null : bg,
+                gradient: useCeramicGradient
+                    ? LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color.lerp(bg, Colors.white, isDark ? 0.05 : 0.28)!,
+                          Color.lerp(bg, Colors.black, isDark ? 0.16 : 0.04)!,
+                        ],
+                      )
+                    : null,
                 shape: BoxShape.circle,
                 border: border,
+                boxShadow: avatarShadows,
               ),
               child: content,
             ),
@@ -386,18 +421,36 @@ class FlawlessDefaultDialog extends StatelessWidget {
                 ),
               ],
               if (props.icon != null) ...[
-                Container(
-                  width: 44,
-                  height: 44,
-                  margin: const EdgeInsets.only(bottom: 14),
-                  decoration: BoxDecoration(
-                    color: cs.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(tokens.radius.md),
-                  ),
-                  child: IconTheme(
-                    data: IconThemeData(color: cs.primary, size: 22),
-                    child: Center(child: props.icon!),
-                  ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: tokens.surface.treatment ==
+                          FlawlessSurfaceTreatment.neumorphic
+                      ? SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: FlawlessAdaptiveSurface(
+                            borderRadius:
+                                BorderRadius.circular(tokens.radius.md),
+                            enableBlur: false,
+                            child: IconTheme(
+                              data: IconThemeData(color: cs.primary, size: 22),
+                              child: Center(child: props.icon!),
+                            ),
+                          ),
+                        )
+                      : Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: cs.primary.withValues(alpha: 0.12),
+                            borderRadius:
+                                BorderRadius.circular(tokens.radius.md),
+                          ),
+                          child: IconTheme(
+                            data: IconThemeData(color: cs.primary, size: 22),
+                            child: Center(child: props.icon!),
+                          ),
+                        ),
                 ),
               ],
               Text(
@@ -474,7 +527,35 @@ class FlawlessDefaultToast extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: [
-            Icon(_semanticIcon(props.variant), color: accent, size: 22),
+            tokens.surface.treatment == FlawlessSurfaceTreatment.neumorphic
+                ? SizedBox(
+                    width: 34,
+                    height: 34,
+                    child: FlawlessAdaptiveSurface(
+                      borderRadius: BorderRadius.circular(tokens.radius.full),
+                      enableBlur: false,
+                      child: Center(
+                        child: Icon(
+                          _semanticIcon(props.variant),
+                          color: accent,
+                          size: 18,
+                        ),
+                      ),
+                    ),
+                  )
+                : Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      _semanticIcon(props.variant),
+                      color: accent,
+                      size: 18,
+                    ),
+                  ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
