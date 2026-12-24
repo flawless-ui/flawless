@@ -50,7 +50,10 @@ class FlawlessMaterial3BottomNavBar extends StatelessWidget {
     final navHeight = props.doubleValue('height');
 
     final bg = _hex(colors.surface);
-    final inactive = _hex(colors.onSurface).withValues(alpha: inactiveOpacity);
+    final primary = _hex(colors.primary);
+    final onPrimary = _hex(colors.onPrimary);
+    final onSurface = _hex(colors.onSurface);
+    final inactive = onSurface.withValues(alpha: inactiveOpacity);
 
     final labelStyle = TextStyle(
       fontFamily: typography.bodyMedium.fontFamily,
@@ -70,6 +73,10 @@ class FlawlessMaterial3BottomNavBar extends StatelessWidget {
             decoration: BoxDecoration(
               color: bg,
               borderRadius: BorderRadius.circular(radius),
+              border: Border.all(
+                color: onSurface.withValues(alpha: 0.10),
+                width: 1.0,
+              ),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.10),
@@ -88,13 +95,14 @@ class FlawlessMaterial3BottomNavBar extends StatelessWidget {
                   children: [
                     for (var i = 0; i < items.length; i++)
                       Expanded(
+                        flex: i == currentIndex ? 2 : 1,
                         child: Center(
                           child: _NavItem(
                             item: items[i],
                             isActive: i == currentIndex,
                             onTap: () => onChanged(i),
-                            activeBg: Colors.black,
-                            activeFg: Colors.white,
+                            activeBg: primary,
+                            activeFg: onPrimary,
                             inactiveFg: inactive,
                             itemRadius: itemRadius,
                             paddingH: itemPaddingH,

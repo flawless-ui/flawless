@@ -55,6 +55,9 @@ class FlawlessGlassBottomNavBar extends StatelessWidget {
 
     final navHeight = props.doubleValue('height');
 
+    final surface = _hex(colors.surface);
+    final primary = _hex(colors.primary);
+    final onPrimary = _hex(colors.onPrimary);
     final onSurface = _hex(colors.onSurface);
 
     final inactive = onSurface.withValues(alpha: inactiveOpacity);
@@ -98,10 +101,12 @@ class FlawlessGlassBottomNavBar extends StatelessWidget {
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                             colors: [
-                              const Color(0xFFFFFFFF)
-                                  .withValues(alpha: glassOpacity + 0.02),
-                              const Color(0xFFF7F7F7)
-                                  .withValues(alpha: glassOpacity),
+                              surface.withValues(
+                                alpha: (glassOpacity + 0.06).clamp(0.0, 1.0),
+                              ),
+                              surface.withValues(
+                                alpha: glassOpacity.clamp(0.0, 1.0),
+                              ),
                             ],
                           ),
                           border: Border.all(
@@ -135,14 +140,14 @@ class FlawlessGlassBottomNavBar extends StatelessWidget {
                           children: [
                             for (var i = 0; i < items.length; i++)
                               Expanded(
+                                flex: i == currentIndex ? 2 : 1,
                                 child: Center(
                                   child: _NavItem(
                                     item: items[i],
                                     isActive: i == currentIndex,
                                     onTap: () => onChanged(i),
-                                    activeBg:
-                                        Colors.black.withValues(alpha: 0.92),
-                                    activeFg: Colors.white,
+                                    activeBg: primary.withValues(alpha: 0.94),
+                                    activeFg: onPrimary,
                                     inactiveFg: inactive,
                                     itemRadius: itemRadius,
                                     paddingH: itemPaddingH,
