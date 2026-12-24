@@ -125,9 +125,9 @@ class _MotionLabTabState extends State<MotionLabTab> {
                                       spring: entry.value,
                                       builder: (_, val, child) =>
                                           Transform.translate(
-                                            offset: Offset(travel * val, 0),
-                                            child: child,
-                                          ),
+                                        offset: Offset(travel * val, 0),
+                                        child: child,
+                                      ),
                                       child: Container(
                                         width: puckW,
                                         height: 10,

@@ -89,22 +89,27 @@ class _StudioCatalogTabState extends State<StudioCatalogTab> {
     final isDark = widget.brightness == Brightness.dark;
 
     final subtreeSystem = _subtreeGlass
-        ? const GlassDesignSystem.frosted()
+        ? GlassDesignSystem.frosted(brightness: widget.brightness)
         : (widget.activeChoice == PlaygroundSystemChoice.neumorphic
-              ? Material3DesignSystem() as FlawlessDesignSystem
-              : NeumorphicDesignSystem(brightness: widget.brightness));
+            ? Material3DesignSystem(brightness: widget.brightness)
+                as FlawlessDesignSystem
+            : NeumorphicDesignSystem(brightness: widget.brightness));
 
     final subtreeTheme = _subtreeGlass
         ? createGlassTheme(
-            designSystem: const GlassDesignSystem.frosted(),
+            designSystem: GlassDesignSystem.frosted(
+              brightness: widget.brightness,
+            ),
             brightness: widget.brightness,
           )
         : (widget.activeChoice == PlaygroundSystemChoice.neumorphic
-              ? createMaterial3Theme(
-                  designSystem: Material3DesignSystem(),
+            ? createMaterial3Theme(
+                designSystem: Material3DesignSystem(
                   brightness: widget.brightness,
-                )
-              : createNeumorphicTheme(brightness: widget.brightness));
+                ),
+                brightness: widget.brightness,
+              )
+            : createNeumorphicTheme(brightness: widget.brightness));
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),

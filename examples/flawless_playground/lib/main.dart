@@ -1,3 +1,4 @@
+import 'package:device_preview/device_preview.dart';
 import 'package:flawless_core/flawless_core.dart';
 import 'package:flawless_glass_components/flawless_glass_components.dart';
 import 'package:flawless_glass_theme/flawless_glass_theme.dart';
@@ -6,6 +7,7 @@ import 'package:flawless_material3_theme/flawless_material3_theme.dart';
 import 'package:flawless_neumorphic/flawless_neumorphic.dart';
 import 'package:flawless_theme/flawless_theme.dart';
 import 'package:flawless_ui/flawless_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'src/launch_reveal.dart';
@@ -18,7 +20,12 @@ void main() {
   FlawlessGlass.register();
   FlawlessMaterial3.register();
   FlawlessNeumorphic.register();
-  runApp(const FlawlessPlaygroundApp());
+  runApp(
+    DevicePreview(
+      enabled: !kReleaseMode,
+      builder: (context) => const FlawlessPlaygroundApp(),
+    ),
+  );
 }
 
 /// Root widget for the flagship Flawless Interactive Playground.
@@ -39,55 +46,64 @@ class _FlawlessPlaygroundAppState extends State<FlawlessPlaygroundApp> {
   double _cornerRadius = 18.0;
   double _frostOpacity = 0.58;
 
-  FlawlessDesignSystem _resolveBaseSystem() {
-    return switch (_choice) {
-      PlaygroundSystemChoice.glassFrosted => const GlassDesignSystem.frosted(),
+  FlawlessDesignSystem _buildSystem(
+    PlaygroundSystemChoice choice,
+    Brightness brightness,
+  ) {
+    return switch (choice) {
+      PlaygroundSystemChoice.glassFrosted =>
+        GlassDesignSystem.frosted(brightness: brightness),
       PlaygroundSystemChoice.glassTranslucent =>
-        const GlassDesignSystem.translucent(),
-      PlaygroundSystemChoice.glassLiquid => const GlassDesignSystem.liquid(),
-      PlaygroundSystemChoice.material3 => Material3DesignSystem(),
-      PlaygroundSystemChoice.neumorphic => NeumorphicDesignSystem(
-        brightness: _brightness,
-      ),
+        GlassDesignSystem.translucent(brightness: brightness),
+      PlaygroundSystemChoice.glassLiquid =>
+        GlassDesignSystem.liquid(brightness: brightness),
+      PlaygroundSystemChoice.material3 =>
+        Material3DesignSystem(brightness: brightness),
+      PlaygroundSystemChoice.neumorphic =>
+        NeumorphicDesignSystem(brightness: brightness),
     };
   }
+
+  FlawlessDesignSystem _resolveBaseSystem() =>
+      _buildSystem(_choice, _brightness);
 
   ThemeData _resolveTheme(FlawlessDesignSystem system) {
     return switch (system) {
       GlassDesignSystem() => createGlassTheme(
-        designSystem: system,
-        brightness: _brightness,
-      ),
+          designSystem: system,
+          brightness: _brightness,
+        ),
       Material3DesignSystem() => createMaterial3Theme(
-        designSystem: system,
-        brightness: _brightness,
-      ),
+          designSystem: system,
+          brightness: _brightness,
+        ),
       NeumorphicDesignSystem() => createNeumorphicTheme(
-        designSystem: system,
-        brightness: _brightness,
-      ),
+          designSystem: system,
+          brightness: _brightness,
+        ),
       _ => createFlawlessThemeData(
-        designSystem: system,
-        brightness: _brightness,
-      ),
+          designSystem: system,
+          brightness: _brightness,
+        ),
     };
   }
 
   void _onChoiceChanged(PlaygroundSystemChoice choice) {
-    final nextSystem = switch (choice) {
-      PlaygroundSystemChoice.glassFrosted => const GlassDesignSystem.frosted(),
-      PlaygroundSystemChoice.glassTranslucent =>
-        const GlassDesignSystem.translucent(),
-      PlaygroundSystemChoice.glassLiquid => const GlassDesignSystem.liquid(),
-      PlaygroundSystemChoice.material3 => Material3DesignSystem(),
-      PlaygroundSystemChoice.neumorphic => NeumorphicDesignSystem(
-        brightness: _brightness,
-      ),
-    };
+    final nextSystem = _buildSystem(choice, _brightness);
     setState(() {
       _choice = choice;
       _blurSigma = nextSystem.tokens.surface.blurSigma;
       _cornerRadius = nextSystem.tokens.radius.md;
+      _frostOpacity = nextSystem.tokens.surface.fillTopOpacity;
+    });
+  }
+
+  void _toggleBrightness() {
+    final nextBrightness =
+        _brightness == Brightness.light ? Brightness.dark : Brightness.light;
+    final nextSystem = _buildSystem(_choice, nextBrightness);
+    setState(() {
+      _brightness = nextBrightness;
       _frostOpacity = nextSystem.tokens.surface.fillTopOpacity;
     });
   }
@@ -114,11 +130,7 @@ class _FlawlessPlaygroundAppState extends State<FlawlessPlaygroundApp> {
         activeChoice: _choice,
         onChoiceChanged: _onChoiceChanged,
         brightness: _brightness,
-        onToggleBrightness: () => setState(
-          () => _brightness = _brightness == Brightness.light
-              ? Brightness.dark
-              : Brightness.light,
-        ),
+        onToggleBrightness: _toggleBrightness,
         blurSigma: _blurSigma,
         onBlurSigmaChanged: (v) => setState(() => _blurSigma = v),
         cornerRadius: _cornerRadius,
@@ -134,10 +146,11 @@ class _FlawlessPlaygroundAppState extends State<FlawlessPlaygroundApp> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Flawless Playground',
+      locale: DevicePreview.locale(context),
       themeAnimationDuration: Duration.zero,
       theme: themeData,
       builder: (context, child) {
-        return FlawlessAnimatedTheme(
+        final themed = FlawlessAnimatedTheme(
           designSystem: baseSystem,
           data: themeData,
           child: Builder(
@@ -150,6 +163,7 @@ class _FlawlessPlaygroundAppState extends State<FlawlessPlaygroundApp> {
             ),
           ),
         );
+        return DevicePreview.appBuilder(context, themed);
       },
       home: FlawlessLaunchReveal(
         child: _PlaygroundShell(
@@ -211,12 +225,12 @@ class _PlaygroundShell extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'Flawless Playground',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.3,
-                              color: cs.onSurface,
-                            ),
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.3,
+                                  color: cs.onSurface,
+                                ),
                       ),
                     ),
                   ],
@@ -228,11 +242,23 @@ class _PlaygroundShell extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: FlawlessBottomNavBar(
-        items: const [
-          FlawlessBottomNavItem(iconCodePoint: 0xe871, label: 'Blocks'),
-          FlawlessBottomNavItem(iconCodePoint: 0xe1b1, label: 'Devices'),
-          FlawlessBottomNavItem(iconCodePoint: 0xe03d, label: 'Motion'),
-          FlawlessBottomNavItem(iconCodePoint: 0xe838, label: 'Onboard'),
+        items: [
+          FlawlessBottomNavItem(
+            iconCodePoint: Icons.widgets_rounded.codePoint,
+            label: 'Blocks',
+          ),
+          FlawlessBottomNavItem(
+            iconCodePoint: Icons.devices_rounded.codePoint,
+            label: 'Devices',
+          ),
+          FlawlessBottomNavItem(
+            iconCodePoint: Icons.animation_rounded.codePoint,
+            label: 'Motion',
+          ),
+          FlawlessBottomNavItem(
+            iconCodePoint: Icons.auto_awesome_rounded.codePoint,
+            label: 'Onboard',
+          ),
         ],
         currentIndex: tabIndex,
         onChanged: onTabChanged,

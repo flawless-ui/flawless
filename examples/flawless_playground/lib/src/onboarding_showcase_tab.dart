@@ -21,19 +21,22 @@ class _OnboardingShowcaseTabState extends State<OnboardingShowcaseTab> {
       icon: Icons.palette_rounded,
       eyebrow: 'SWAPPABLE DESIGN SYSTEMS',
       title: 'One UI, any aesthetic.',
-      body: 'Morph cleanly between Glass (Frosted, Translucent, Liquid), Material 3, Neumorphic, or your own brand tokens.',
+      body:
+          'Morph cleanly between Glass (Frosted, Translucent, Liquid), Material 3, Neumorphic, or your own brand tokens.',
     ),
     (
       icon: Icons.auto_awesome_motion_rounded,
       eyebrow: '120FPS SPRING PHYSICS',
       title: 'Motion that feels physical.',
-      body: 'Interruptible Newtonian springs, tactile press compression, and automatic reduced-motion respect out of the box.',
+      body:
+          'Interruptible Newtonian springs, tactile press compression, and automatic reduced-motion respect out of the box.',
     ),
     (
       icon: Icons.devices_rounded,
       eyebrow: 'CANONICAL MULTI-DEVICE IR',
       title: 'Watch to Desktop, once.',
-      body: 'Author screens in Flawless IR, validate 120fps GPU budgets, and emit clean, zero-lock-in Flutter code.',
+      body:
+          'Author screens in Flawless IR, validate 120fps GPU budgets, and emit clean, zero-lock-in Flutter code.',
     ),
   ];
 
